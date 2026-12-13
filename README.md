@@ -1,0 +1,257 @@
+# Aura Design System
+
+Sistema de diseño completo para herramientas internas y aplicaciones de producto, inspirado en la estética de los IDE modernos y construido sobre las primitivas sin estilo de [`@vuetify/v0`](https://www.npmjs.com/package/@vuetify/v0). Prefijo **AU**: componentes `AuButton`, clases `au-*` y variables `--au-*`.
+
+- **Lógica y accesibilidad**: las aporta v0 (roles ARIA, teclado, foco, estados).
+- **Aspecto**: lo aporta Aura, sólo con CSS y variables de diseño.
+- **Temas como plugin**: claro y oscuro de serie, modo sistema, temas propios con herencia y cambio en tiempo de ejecución.
+
+## Instalación
+
+```powershell
+npm install @quetzalcoders/aura-ui
+```
+
+Necesita **Vue 3.5+** (`vue` es dependencia *peer*). `@vuetify/v0` y las fuentes se instalan solas.
+
+```ts
+// main.ts
+import { createApp } from 'vue'
+import { createAura } from '@quetzalcoders/aura-ui'
+import '@quetzalcoders/aura-ui/style.css'   // estilos, tokens y animaciones
+import '@quetzalcoders/aura-ui/fonts.css'   // opcional: Inter y JetBrains Mono (si no, usa las del sistema)
+import App from './App.vue'
+
+createApp(App).use(createAura()).mount('#app')
+```
+
+`createAura()` **registra todos los componentes globalmente**, así que se usan en cualquier plantilla sin importarlos, con autocompletado y comprobación de props incluidos:
+
+```vue
+<template>
+  <AuTextField v-model="name" label="Nombre" :rules="[v => !!v || 'Obligatorio']" />
+  <AuButton color="primary">Guardar</AuButton>   <!-- o <au-button> -->
+</template>
+```
+
+Para controlar qué se registra (como `createVuetify({ components })`):
+
+```ts
+createAura({ components: false })                          // ninguno: impórtalos tú donde los uses
+createAura({ components: ['AuButton', 'AuTextField'] })   // sólo esos
+```
+
+Importarlos a mano sigue funcionando: `import { AuButton } from '@quetzalcoders/aura-ui'`.
+
+`vue-router` es opcional: si la app lo tiene, `AuNav` usa `RouterLink` para los `to`; si no, enlaces normales.
+
+## Desarrollo de la librería
+
+```powershell
+pnpm install
+pnpm dev          # documentación en http://localhost:5173
+pnpm build        # librería en dist/ (JS, style.css, fonts.css y tipos)
+pnpm build:docs   # web de documentación en dist-docs/
+```
+
+### Publicar en npm
+
+1. El nombre `aura-ui` ya existe en npm, así que el paquete se llama `@quetzalcoders/aura-ui`. El *scope* (`@quetzalcoders`) tiene que ser tu usuario u organización de npm: cámbialo en `package.json` si es otro.
+2. Sube la versión con `npm version patch` (o `minor` / `major`).
+3. Revisa el contenido con `pnpm pack --dry-run`.
+4. Publica con `pnpm publish --access public` (los paquetes con *scope* son privados si no pones `--access public`). `prepublishOnly` compila y comprueba los tipos antes de subir.
+
+## Qué incluye
+
+| Bloque | Contenido |
+|---|---|
+| Fundamentos | Color (superficies, texto, estados, sintaxis, paleta de gráficos validada para daltonismo), tipografía, espaciado y forma, ~80 iconos |
+| 50+ componentes | Ver la tabla de abajo |
+| Documentación | 17 páginas con ejemplos interactivos, código copiable y guía de «sí / no» |
+| Plantillas | Dashboard, gestión de usuarios (CRUD), ajustes, tablero kanban, asistente de alta, inicio de sesión con 2FA y herramienta tipo IDE |
+
+## Componentes
+
+| Categoría | Componentes |
+|---|---|
+| Básicos | `AuButton`, `AuIcon`, `AuBadge`, `AuTag`, `AuKbd`, `AuDivider`, `AuAvatar`, `AuAvatarGroup`, `AuCard` |
+| Formularios | `AuForm`, `AuFormField`, `AuTextField`, `AuTextarea`, `AuNumberField`, `AuSelect`, `AuCombobox`, `AuCheckbox`, `AuSwitch`, `AuRadioGroup`, `AuSegmented`, `AuSlider`, `AuRating`, `AuOtp`, `AuFileDrop` |
+| Overlays | `AuTooltip`, `AuPopover`, `AuMenu`, `AuContextMenu`, `AuDialog`, `AuAlertDialog`, `AuDrawer` (panel modal de detalle), `useToast` + `AuToaster` |
+| Navegación | `AuNavDrawer` (como `v-navigation-drawer`: rail, expand-on-hover, temporal automático en móvil), `useDisplay`, `AuTabs`, `AuNav`, `AuBreadcrumbs`, `AuPagination`, `AuStepper`, `AuPageHeader` |
+| Feedback | `AuBanner`, `AuProgress`, `AuProgressCircle`, `AuSpinner`, `AuSkeleton`, `AuEmptyState` |
+| Tablas | `AuTable` (tabla HTML con estilo, como `v-table`), `AuDataTable` (orden, búsqueda, selección, expandir, agrupar y paginar en cliente, como `v-data-table`), `AuDataTableServer` (paginación en el backend con `items-length` + `@update:options`, como `v-data-table-server`) |
+| Datos | `AuTree`, `AuAccordion`, `AuProperties` |
+| Gráficos | `AuStat`, `AuLineChart`, `AuBarChart` (agrupadas/apiladas), `AuDonut`, `AuSparkline` — leyenda, tooltip y vista de tabla en todos |
+
+## Color y variante
+
+Como en Vuetify, `color` y `variant` son props distintas:
+
+- **`color`**: qué significa. `primary` (el acento del tema), `success`, `info`, `warning`, `error`, `neutral` o cualquier color CSS (`#7c5cff`, `var(--marca)`).
+- **`variant`**: cómo se pinta. `flat` (relleno), `elevated` (relleno con sombra), `tonal` (fondo suave), `outlined` (borde), `text` (sin fondo hasta el hover) y `plain` (atenuado).
+
+```vue
+<AuButton color="primary">Guardar</AuButton>           <!-- flat por defecto -->
+<AuButton color="error" variant="tonal">Eliminar</AuButton>
+<AuButton variant="text" icon="settings" />           <!-- barra de herramientas -->
+<AuBadge color="success">Activo</AuBadge>             <!-- tonal por defecto -->
+<AuBanner type="warning" variant="outlined">…</AuBanner>
+<AuProgress color="error" :model-value="96" />
+```
+
+`AuBanner`, `AuAlertDialog` y los toasts usan `type` (`info`, `success`, `warning`, `error`), que pone a la vez el icono y el color, igual que `v-alert`.
+
+## Slots
+
+Se personaliza con slots, con los mismos nombres que Vuetify. Si no usas un slot, se pinta el contenido por defecto.
+
+| Componente | Slots |
+|---|---|
+| **Datos** | |
+| `AuDataTable` / `AuDataTableServer` | `top`, `bottom`, `headers`, `header.<key>`, `item`, `item.<key>`, `item.data-table-select`, `item.data-table-expand`, `expanded-row`, `group-header`, `body.prepend`, `body.append`, `no-data`, `loading`, `footer.prepend`, `tfoot` |
+| `AuTable` | `default` (tu `thead`/`tbody`/`tfoot`), `top`, `bottom`, `wrapper` |
+| `AuTree` | `prepend`, `title`, `append` |
+| `AuProperties` | `label`, `value`, `label-<key>`, `value-<key>` |
+| `AuStat` | `prepend`, `title`, `actions`, `value`, `append` (sparkline), `delta`, `details` |
+| `AuBarChart` / `AuLineChart` | `title`, `legend`, `legend-item`, `actions`, `table`, `tooltip` (`label`, `index`, `values`) |
+| **Botones y formularios** | |
+| `AuButton` | `default`, `prepend`, `append`, `loader` |
+| `AuSegmented` | `item` (`item`, `selected`), `prepend`, `title` |
+| `AuTextField` | `label`, `prepend`, `prepend-inner`, `append-inner`, `append`, `details` |
+| `AuTextarea` | `label`, `details`, `counter` |
+| `AuNumberField` | `label`, `prepend-inner`, `append-inner`, `increment`, `decrement`, `details` |
+| `AuSelect` | `label`, `prepend-inner`, `selection`, `append-inner`, `prepend-item`, `item`, `item-title`, `no-data`, `append-item`, `details` |
+| `AuCombobox` | `label`, `prepend-inner`, `chip`, `selection`, `append-inner`, `prepend-item`, `item`, `item-title`, `no-data`, `append-item`, `details` |
+| `AuCheckbox` | `prepend`, `input`, `label`, `append` |
+| `AuSwitch` | `prepend`, `track`, `thumb`, `label`, `append` |
+| `AuRadioGroup` | `label`, `item`, `input` |
+| `AuSlider` | `label`, `prepend`, `append`, `value`, `thumb-label`, `tick-label`, `details` |
+| `AuRating` | `item`, `item-label` |
+| `AuOtp` | `separator` |
+| `AuFileDrop` | `default` (`isOver`, `open`), `prepend`, `title`, `details`, `item` |
+| `AuFormField` | `label`, `default`, `details` |
+| **Navegación** | |
+| `AuNav` | `subheader`, `prepend`, `title`, `append` |
+| `AuNavDrawer` | `prepend`, `default`, `append` (con `rail`, `temporary`, `toggle`, `toggleRail`) |
+| `AuTabs` | `tab`, `<value>` (panel), `actions` |
+| `AuBreadcrumbs` | `item`, `prepend`, `title`, `divider` |
+| `AuPagination` | `prev`, `next`, `item` |
+| `AuStepper` | `item`, `icon`, `title`, `subtitle`, `divider` (con `step`, `index`, `state`) |
+| `AuPageHeader` | `breadcrumbs`, `prepend`, `title`, `subtitle`, `append`/`actions`, `default` |
+| `AuMenu` / `AuContextMenu` | `activator`, `default` (lista propia), `item`, `prepend`, `title`, `append`, `subheader`, `divider` |
+| **Contenedores y feedback** | |
+| `AuCard` | `header`, `prepend`, `title`, `subtitle`, `append`/`actions`, `text`/`default`, `footer` |
+| `AuAccordion` | `title`, `actions` (icono), `text`, `<value>` (contenido) |
+| `AuDialog` | `activator`, `header`, `prepend`, `title`, `append`, `close`, `text`/`default`, `actions`/`footer` |
+| `AuDrawer` | `prepend`, `title`, `append`, `header-actions`, `close`, `default`, `actions`/`footer` |
+| `AuAlertDialog` | `prepend`, `title`, `default`, `actions` (`confirm`, `cancel`) |
+| `AuPopover` | `activator`, `title`, `default` |
+| `AuTooltip` | `activator` + `default` (contenido), o `default` (destino) + `content` |
+| `AuBanner` | `prepend`, `title`, `text`/`default`, `append`/`actions`, `close` |
+| `AuToaster` | `item`, `prepend`, `title`, `text`, `actions`, `close` |
+| `AuEmptyState` | `media`, `title`, `text`, `actions`/`default` |
+| `AuProgress` | `label`, `value`, `default` |
+| `AuSkeleton` | `default` (con `loading`) |
+| `AuAvatar` / `AuAvatarGroup` | `default` (`initials`), `badge` / `item`, `more` |
+| `AuTag` | `filter`, `prepend`, `default`, `append`, `close` |
+
+## Temas
+
+Al estilo de Vuetify: se registran al instalar el plugin y se cambian en caliente.
+
+```ts
+import { createApp } from 'vue'
+import { createAura } from '@quetzalcoders/aura-ui'
+
+createApp(App).use(createAura({
+  theme: {
+    defaultTheme: 'system',              // 'light' | 'dark' | 'system' | cualquier tema
+    themes: {
+      marca: { label: 'Mi marca', colors: { accent: '#7c5cff' } },   // hereda de light
+      noche: { dark: true, colors: { accent: '#38bdf8', bgCanvas: '#0b1120' } },
+      light: { colors: { accent: '#e0115f' } },                     // retocar los de serie
+    },
+  },
+})).mount('#app')
+```
+
+- Un tema solo define lo que cambia: hereda de `light` (o de `dark` con `dark: true`, o del que indique `extends`).
+- Si das `accent`, se derivan solos hover, pulsado, selección, foco, enlaces, info y el texto sobre acento.
+- `variables` acepta cualquier otra variable: `{ 'radius-md': '6px' }` → `--au-radius-md`.
+- `useTheme()` → `name`, `preference`, `current`, `isDark`, `names`, `change()`, `toggle()`, `cycle()`, `define()`, `remove()`.
+- `<AuThemeProvider theme="dark">` aplica un tema solo a su contenido (se pueden anidar).
+- La elección se guarda en `localStorage` (`storageKey`, o `false` para no guardarla).
+
+## Movimiento
+
+Tokens en `tokens.css` y patrones en `styles/motion.css`:
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--au-duration-instant` | 80 ms | hover y color de filas |
+| `--au-duration-fast` | 120 ms | controles y salidas |
+| `--au-duration-medium` | 180 ms | menús, tooltips, pestañas |
+| `--au-duration-slow` | 240 ms | diálogos, desplegables, páginas |
+| `--au-duration-slower` | 360 ms | drawers, gráficos, tema |
+| `--au-ease-out` / `--au-ease-in` | | entradas / salidas |
+| `--au-ease-in-out` | | desplazamientos de A a B |
+| `--au-ease-spring` | | pequeños rebotes en controles |
+
+- Las capas flotantes, diálogos y el drawer animan **entrada y salida** (`@starting-style` + `allow-discrete`).
+- El acordeón anima su altura (`interpolate-size`); las pestañas tienen un indicador deslizante.
+- Los gráficos se dibujan al montarse y al cambiar los datos.
+- El cambio de tema usa View Transitions: `theme.transition: 'reveal' | 'fade' | 'none'`.
+- `createAura({ motion: 'system' | 'full' | 'reduced' })` y `useMotion()`; con movimiento reducido todo es instantáneo salvo los indicadores de carga.
+- Clases para Vue: `au-fade`, `au-collapse`, `au-page`, `au-list`.
+
+### Ejemplo
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { AuButton, AuTextField, AuDialog, useToast } from '@quetzalcoders/aura-ui'
+
+const open = ref(false)
+const name = ref('')
+const toast = useToast()
+</script>
+
+<template>
+  <AuButton color="primary" icon="plus" @click="open = true">Nuevo proyecto…</AuButton>
+
+  <AuDialog v-model="open" title="Nuevo proyecto">
+    <AuTextField v-model="name" label="Nombre" :rules="[v => !!v || 'Obligatorio']" />
+    <template #footer="{ close }">
+      <AuButton @click="close">Cancelar</AuButton>
+      <AuButton color="primary" @click="close(); toast.success('Proyecto creado')">Crear</AuButton>
+    </template>
+  </AuDialog>
+</template>
+```
+
+`<AuToaster />` se monta una vez en la raíz de la app.
+
+## Estructura
+
+```
+src/
+  index.ts       API pública (de aquí salen los tipos)
+  lib.ts         entrada del build: carga el CSS global y reexporta index.ts
+  aura.ts        createAura(): el plugin
+  theme/         motor de temas: tipos, temas de serie, herencia y derivación, useTheme()
+  styles/        tokens.css · base.css · color.css · motion.css · fonts.css (aparte, opcional)
+  components/    Au*.vue, validation.ts, transitions.ts, icons.ts, menu.ts, toast.ts, charts.ts, index.ts
+  docs/          documentación y plantillas (no se publican)
+    router.ts, DocsLayout.vue, DocPage.vue, Example.vue, mock.ts
+    pages/foundations · pages/components · pages/templates
+main.ts, App.vue  arranque de la documentación
+```
+
+## Notas de implementación
+
+- Los estilos de los componentes **no usan `scoped`**: varias primitivas de v0 no renderizan elemento propio (`as: null`), así que todas las clases llevan el prefijo `au-`.
+- Las capas flotantes usan la API nativa `popover` y el posicionamiento por anclas de CSS. Si se les pone `display`, tiene que ser dentro de `:popover-open`.
+- `ButtonRoot` fuerza `type="button"`; `AuButton type="submit"`/`"reset"` reenvía el clic al `<form>` que lo contiene (`requestSubmit()` / `reset()`).
+- Validación con la API de Vuetify (`components/validation.ts`): todos los campos aceptan `rules`, `validate-on`, `error`, `error-messages`, `max-errors`, `hint`, `persistent-hint`, `messages`, `hide-details` y exponen `validate()`, `reset()`, `resetValidation()`; `<AuForm>` los agrupa (`v-model`, `fast-fail`, `@submit` como promesa).
+- Paleta de gráficos validada (separación para daltonismo) en claro y oscuro; el orden de colores es fijo y sigue a la serie, nunca a su posición.
+- Para añadir un componente, busca la primitiva en `node_modules/@vuetify/v0/dist/components/<Nombre>/` y dale estilo con sus atributos `data-*`.

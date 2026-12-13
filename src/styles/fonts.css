@@ -1,0 +1,8 @@
+/*
+ * Fuentes de Aura (Inter y JetBrains Mono, variables, licencia OFL), servidas desde tu propio
+ * bundle con @fontsource. Es opcional: impórtalo sólo si quieres las fuentes de la marca.
+ *
+ *   import '@quetzalcoders/aura-ui/fonts.css'
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';

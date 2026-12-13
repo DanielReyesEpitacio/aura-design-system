@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",
+    "composite": false,
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./src",
+    "outDir": "./dist/types"
+  },
+  "include": ["src/index.ts", "src/components/**/*", "src/theme/**/*", "src/aura.ts", "src/display.ts", "src/motion.ts"],
+  "exclude": ["src/docs/**/*", "src/App.vue", "src/main.ts"]
+}

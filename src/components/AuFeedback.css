@@ -1,0 +1,49 @@
+/* Estilos compartidos por los componentes pequeños de feedback y presentación. */
+
+.au-skeleton {
+  display: inline-block;
+  height: 10px;
+  border-radius: var(--au-radius-sm);
+  background: linear-gradient(90deg, var(--au-bg-hover) 0%, var(--au-bg-sunken) 50%, var(--au-bg-hover) 100%);
+  background-size: 200% 100%;
+  animation: au-shimmer 1.2s ease-in-out infinite;
+  vertical-align: middle;
+}
+@keyframes au-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.au-kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--au-border-control);
+  border-bottom-width: 2px;
+  border-radius: var(--au-radius-md);
+  background: var(--au-bg-canvas);
+  font-family: var(--au-font-sans);
+  font-size: var(--au-text-xs);
+  color: var(--au-text-secondary);
+  justify-content: center;
+}
+
+.au-divider { border: 0; margin: 0; background: var(--au-border-strong); flex: none; }
+.au-divider--h { height: 1px; width: 100%; }
+.au-divider--v { width: 1px; align-self: stretch; min-height: 16px; }
+.au-divider-label { display: flex; align-items: center; gap: 12px; color: var(--au-text-secondary); font-size: var(--au-text-sm); }
+.au-divider-label::before, .au-divider-label::after { content: ''; flex: 1; height: 1px; background: var(--au-border-strong); }
+
+.au-spinner {
+  display: inline-block;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: au-spin 700ms linear infinite;
+  color: var(--au-accent);
+  flex: none;
+}
+@keyframes au-spin { to { transform: rotate(360deg); } }
+
+.au-spinner-wrap { position: relative; display: inline-grid; place-items: center; }
+.au-spinner-wrap > .au-spinner { position: absolute; inset: 0; }
+.au-spinner-wrap__content { font-size: var(--au-text-xs); }

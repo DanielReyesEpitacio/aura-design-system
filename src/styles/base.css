@@ -1,0 +1,90 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--au-font-sans);
+  font-size: var(--au-text-md);
+  line-height: var(--au-leading);
+  color: var(--au-text);
+  background: var(--au-bg-panel);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--au-font-mono);
+}
+
+/* Anillo de foco unificado: 2px de acento, sólo con teclado */
+:focus-visible {
+  outline: 2px solid var(--au-focus);
+  outline-offset: 1px;
+}
+
+/* Barras de desplazamiento finas, como en un IDE */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--au-border-control) transparent;
+}
+
+/* Las capas [popover] de v0 no deben heredar estilos del UA */
+[popover] {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  overflow: visible;
+}
+
+/* Movimiento reducido: por preferencia del sistema (salvo que la app fuerce 'full')
+   o porque la app lo fuerza con createAura({ motion: 'reduced' }). */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-au-motion='full']) *,
+  :root:not([data-au-motion='full']) *::before,
+  :root:not([data-au-motion='full']) *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+:root[data-au-motion='reduced'] *,
+:root[data-au-motion='reduced'] *::before,
+:root[data-au-motion='reduced'] *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+/* Los indicadores de actividad siguen girando: comunican estado, no son decoración.
+   El brillo de los skeleton y la barra indeterminada se detienen. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-au-motion='full']) :is(.au-spinner, .au-button__spinner) {
+    animation-duration: 900ms !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+:root[data-au-motion='reduced'] :is(.au-spinner, .au-button__spinner) {
+  animation-duration: 900ms !important;
+  animation-iteration-count: infinite !important;
+}

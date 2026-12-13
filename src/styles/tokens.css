@@ -1,0 +1,81 @@
+/*
+ * Aura Design System — design tokens
+ * Inspirado en la estética de los IDE modernos: neutros fríos, un único azul
+ * de acento, densidad compacta (rejilla de 4px) y tipografía de 13px.
+ * Todos los componentes leen exclusivamente estas variables.
+ */
+
+:root {
+  /* Tipografía */
+  --au-font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --au-font-mono: 'JetBrains Mono Variable', 'Cascadia Code', Consolas, monospace;
+  --au-text-xs: 11px;
+  --au-text-sm: 12px;
+  --au-text-md: 13px;   /* tamaño base de la UI */
+  --au-text-lg: 15px;
+  --au-text-xl: 20px;
+  --au-text-2xl: 26px;
+  --au-leading: 1.45;
+  --au-weight-regular: 400;
+  --au-weight-medium: 500;
+  --au-weight-semibold: 600;
+
+  /* Espaciado (rejilla de 4px) */
+  --au-space-1: 4px;
+  --au-space-2: 8px;
+  --au-space-3: 12px;
+  --au-space-4: 16px;
+  --au-space-5: 20px;
+  --au-space-6: 24px;
+  --au-space-8: 32px;
+  --au-space-10: 40px;
+  --au-space-12: 48px;
+  --au-space-16: 64px;
+
+  /* Radios */
+  --au-radius-sm: 3px;
+  --au-radius-md: 4px;
+  --au-radius-lg: 8px;
+  --au-radius-xl: 12px;
+  --au-radius-full: 999px;
+
+  /* Tamaños de control */
+  --au-control-sm: 24px;
+  --au-control-md: 28px;
+  --au-control-lg: 32px;
+  --au-row: 24px;          /* filas de listas, árboles y menús */
+
+  /* Movimiento
+     Duraciones según el tamaño del cambio: cuanto más grande la superficie, más larga.
+     Las entradas desaceleran (ease-out), las salidas aceleran (ease-in) y son más cortas. */
+  --au-duration-instant: 80ms;   /* hover, cambios de color de una fila */
+  --au-duration-fast: 120ms;     /* controles: check, switch, foco; salidas */
+  --au-duration-medium: 180ms;   /* menús, tooltips, popovers, pestañas */
+  --au-duration-slow: 240ms;     /* diálogos, desplegables, páginas */
+  --au-duration-slower: 360ms;   /* drawers, gráficos, cambio de tema */
+  --au-duration: var(--au-duration-fast); /* alias histórico */
+
+  --au-ease: cubic-bezier(0.2, 0, 0, 1);              /* estándar: cambios de estado */
+  --au-ease-out: cubic-bezier(0.16, 1, 0.3, 1);        /* entradas: llega rápido y se posa */
+  --au-ease-in: cubic-bezier(0.4, 0, 1, 1);            /* salidas: se va sin rebote */
+  --au-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* desplazamientos de un sitio a otro */
+  --au-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* pequeños rebotes: check, switch, pulsar */
+
+  --au-motion-shift: 4px;        /* desplazamiento de entrada de capas flotantes */
+  --au-motion-scale: 0.97;       /* escala de entrada de capas flotantes y diálogos */
+
+  /* Capas (z-index) */
+  --au-z-sticky: 10;
+  --au-z-drawer: 40;
+  --au-z-toast: 60;
+
+  /* Layout */
+  --au-sidebar-width: 240px;
+  --au-header-height: 48px;
+  --au-content-max: 1200px;
+}
+
+/*
+ * Los colores (superficies, texto, estados, gráficos, sintaxis, sombras) no viven aquí:
+ * los genera el sistema de temas (src/theme) al instalar createAura(), un bloque por tema.
+ */

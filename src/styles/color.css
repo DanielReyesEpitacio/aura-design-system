@@ -1,0 +1,40 @@
+/* ------------------------------------------------------------------ */
+/* Prop `color` de los componentes                                     */
+/*                                                                     */
+/* Cada color define estas variables; cada `variant` decide cuáles usa: */
+/*   --au-c            color principal (relleno en flat/elevated)      */
+/*   --au-c-on         texto sobre el relleno                           */
+/*   --au-c-hover      relleno al pasar el ratón / pulsado              */
+/*   --au-c-text       texto en tonal / outlined / text / plain         */
+/*   --au-c-subtle     fondo suave (tonal, hover de text/outlined)      */
+/*   --au-c-border     borde (outlined)                                 */
+/* ------------------------------------------------------------------ */
+.au-color {
+  --au-c-on: #fff;
+  --au-c-text: var(--au-c);
+  --au-c-hover: color-mix(in srgb, var(--au-c) 88%, #000);
+  --au-c-pressed: color-mix(in srgb, var(--au-c) 78%, #000);
+  --au-c-subtle: color-mix(in srgb, var(--au-c) 13%, transparent);
+  --au-c-subtle-hover: color-mix(in srgb, var(--au-c) 22%, transparent);
+  --au-c-border: color-mix(in srgb, var(--au-c) 50%, transparent);
+}
+.au-color--primary {
+  --au-c: var(--au-accent);
+  --au-c-on: var(--au-on-accent);
+  --au-c-hover: var(--au-accent-hover);
+  --au-c-pressed: var(--au-accent-pressed);
+}
+.au-color--success { --au-c: var(--au-success); --au-c-subtle: var(--au-success-bg); --au-c-border: var(--au-success-border); }
+.au-color--info { --au-c: var(--au-info); --au-c-subtle: var(--au-info-bg); --au-c-border: var(--au-info-border); }
+.au-color--warning { --au-c: var(--au-warning); --au-c-on: #1e1f22; --au-c-subtle: var(--au-warning-bg); --au-c-border: var(--au-warning-border); }
+.au-color--error { --au-c: var(--au-error); --au-c-subtle: var(--au-error-bg); --au-c-border: var(--au-error-border); }
+.au-color--neutral {
+  --au-c: var(--au-text-secondary);
+  --au-c-on: var(--au-text);
+  --au-c-text: var(--au-text);
+  --au-c-hover: var(--au-bg-hover);
+  --au-c-pressed: var(--au-bg-pressed);
+  --au-c-subtle: var(--au-bg-hover);
+  --au-c-subtle-hover: var(--au-bg-pressed);
+  --au-c-border: var(--au-border-control);
+}

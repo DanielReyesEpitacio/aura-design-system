@@ -1,0 +1,304 @@
+/*
+ * Aura Design System — movimiento
+ *
+ * Principios:
+ *  1. El movimiento explica de dónde viene y a dónde va algo; nunca decora.
+ *  2. Entradas con ease-out (llegan rápido y se posan); salidas con ease-in, más cortas.
+ *  3. Duración proporcional al tamaño: filas 80ms · controles 120ms · menús 180ms ·
+ *     diálogos 240ms · drawers y tema 360ms.
+ *  4. Se anima transform y opacity (baratos); altura sólo en desplegables.
+ *  5. Respeta prefers-reduced-motion y createAura({ motion }).
+ *
+ * Las entradas/salidas de capas nativas (popover, <dialog>) usan @starting-style y
+ * transition-behavior: allow-discrete; en navegadores sin soporte simplemente aparecen.
+ */
+
+:root { interpolate-size: allow-keywords; }
+
+/* ------------------------------------------------------------------ */
+/* Capas flotantes: menús, select, combobox, popover, tooltip          */
+/* ------------------------------------------------------------------ */
+:where(.au-menu, .au-select__popup, .au-combo__popup, .au-popover) {
+  opacity: 0;
+  transform: translateY(calc(var(--au-motion-shift) * -1)) scale(var(--au-motion-scale));
+  transform-origin: top center;
+  transition:
+    opacity var(--au-duration-fast) var(--au-ease-in),
+    transform var(--au-duration-fast) var(--au-ease-in),
+    overlay var(--au-duration-fast) allow-discrete,
+    display var(--au-duration-fast) allow-discrete;
+}
+:where(.au-menu, .au-select__popup, .au-combo__popup, .au-popover):popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--au-duration-medium);
+  transition-timing-function: var(--au-ease-out);
+}
+@starting-style {
+  :where(.au-menu, .au-select__popup, .au-combo__popup, .au-popover):popover-open {
+    opacity: 0;
+    transform: translateY(calc(var(--au-motion-shift) * -1)) scale(var(--au-motion-scale));
+  }
+}
+
+/* Tooltip: sólo fundido y una escala mínima; sale casi al instante. */
+:where(.au-tooltip) {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--au-duration-instant) var(--au-ease-in),
+    transform var(--au-duration-instant) var(--au-ease-in),
+    overlay var(--au-duration-instant) allow-discrete,
+    display var(--au-duration-instant) allow-discrete;
+}
+:where(.au-tooltip):popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--au-duration-fast);
+  transition-timing-function: var(--au-ease-out);
+}
+@starting-style {
+  :where(.au-tooltip):popover-open { opacity: 0; transform: scale(0.96); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Diálogos y alertas                                                  */
+/* ------------------------------------------------------------------ */
+.au-dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(var(--au-motion-scale));
+  transition:
+    opacity var(--au-duration-fast) var(--au-ease-in),
+    transform var(--au-duration-fast) var(--au-ease-in),
+    overlay var(--au-duration-fast) allow-discrete,
+    display var(--au-duration-fast) allow-discrete;
+}
+.au-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--au-duration-slow);
+  transition-timing-function: var(--au-ease-out);
+}
+@starting-style {
+  .au-dialog[open] { opacity: 0; transform: translateY(8px) scale(var(--au-motion-scale)); }
+}
+
+/* Fondo atenuado (dialog y drawer) */
+:is(.au-dialog, .au-drawer)::backdrop {
+  background: transparent;
+  transition:
+    background-color var(--au-duration-slow) var(--au-ease),
+    overlay var(--au-duration-slow) allow-discrete,
+    display var(--au-duration-slow) allow-discrete;
+}
+:is(.au-dialog, .au-drawer)[open]::backdrop { background: var(--au-bg-scrim); }
+@starting-style {
+  :is(.au-dialog, .au-drawer)[open]::backdrop { background: transparent; }
+}
+
+/* Alerta destructiva: el icono llama la atención una vez al abrir. */
+.au-alert[open] .au-alert__icon { animation: au-attention var(--au-duration-slower) var(--au-ease-spring) var(--au-duration-fast) both; }
+@keyframes au-attention { from { transform: scale(0.6); opacity: 0; } }
+
+/* ------------------------------------------------------------------ */
+/* Drawer: se desliza desde su borde                                    */
+/* ------------------------------------------------------------------ */
+.au-drawer {
+  transform: translateX(100%);
+  transition:
+    transform var(--au-duration-slow) var(--au-ease-in),
+    overlay var(--au-duration-slow) allow-discrete,
+    display var(--au-duration-slow) allow-discrete;
+}
+.au-drawer--left { transform: translateX(-100%); }
+.au-drawer[open] {
+  transform: none;
+  transition-duration: var(--au-duration-slower);
+  transition-timing-function: var(--au-ease-out);
+}
+@starting-style {
+  .au-drawer[open] { transform: translateX(100%); }
+  .au-drawer--left[open] { transform: translateX(-100%); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Desplegables: acordeón (altura animada)                              */
+/* ------------------------------------------------------------------ */
+.au-accordion__content {
+  overflow: clip;
+  transition:
+    height var(--au-duration-slow) var(--au-ease-in-out),
+    padding-block var(--au-duration-slow) var(--au-ease-in-out),
+    opacity var(--au-duration-slow) var(--au-ease),
+    display var(--au-duration-slow) allow-discrete;
+}
+.au-accordion__content[hidden] {
+  display: none;
+  height: 0;
+  padding-block: 0;
+  opacity: 0;
+}
+@starting-style {
+  .au-accordion__content:not([hidden]) { height: 0; padding-block: 0; opacity: 0; }
+}
+
+/* Clases de <Transition name="au-collapse"> (grupos del nav, árboles…) */
+.au-collapse-enter-active,
+.au-collapse-leave-active {
+  overflow: clip;
+  transition:
+    height var(--au-duration-slow) var(--au-ease-in-out),
+    opacity var(--au-duration-medium) var(--au-ease);
+}
+.au-collapse-enter-from,
+.au-collapse-leave-to { height: 0; opacity: 0; }
+
+/* <Transition name="au-fade"> */
+.au-fade-enter-active { transition: opacity var(--au-duration-medium) var(--au-ease-out); }
+.au-fade-leave-active { transition: opacity var(--au-duration-fast) var(--au-ease-in); }
+.au-fade-enter-from, .au-fade-leave-to { opacity: 0; }
+
+/* <Transition name="au-page" mode="out-in">: cambio de página/ruta */
+.au-page-enter-active { transition: opacity var(--au-duration-slow) var(--au-ease-out), transform var(--au-duration-slow) var(--au-ease-out); }
+.au-page-leave-active { transition: opacity var(--au-duration-fast) var(--au-ease-in); }
+.au-page-enter-from { opacity: 0; transform: translateY(6px); }
+.au-page-leave-to { opacity: 0; }
+
+/* <TransitionGroup name="au-list">: listas que reordenan, añaden o quitan elementos.
+   (Clase duplicada para ganar a la transición propia del elemento de la lista.) */
+.au-list-move.au-list-move { transition: transform var(--au-duration-slow) var(--au-ease-in-out); }
+.au-list-enter-active.au-list-enter-active { transition: opacity var(--au-duration-medium) var(--au-ease-out), transform var(--au-duration-slow) var(--au-ease-spring); }
+.au-list-leave-active.au-list-leave-active { transition: opacity var(--au-duration-fast) var(--au-ease-in), transform var(--au-duration-fast) var(--au-ease-in); position: absolute; }
+.au-list-enter-from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+.au-list-leave-to { opacity: 0; transform: scale(0.94); }
+
+/* ------------------------------------------------------------------ */
+/* Pestañas: el panel nuevo aparece con un fundido corto               */
+/* ------------------------------------------------------------------ */
+.au-tabs__panel:not([hidden]) { animation: au-panel-in var(--au-duration-medium) var(--au-ease-out); }
+@keyframes au-panel-in { from { opacity: 0; transform: translateY(3px); } }
+
+/* ------------------------------------------------------------------ */
+/* Respuesta al puntero: filas, opciones y botones                     */
+/* ------------------------------------------------------------------ */
+:where(.au-menu__item, [role='option'], .au-nav__item, .au-tree__row, .au-table tbody tr, .au-tabs__tab,
+  .au-pagination__btn, .au-seg__item, .au-toast__x, .au-accordion__activator, .au-chart__toggle) {
+  transition:
+    background-color var(--au-duration-instant) var(--au-ease),
+    color var(--au-duration-instant) var(--au-ease),
+    box-shadow var(--au-duration-fast) var(--au-ease);
+}
+
+/* Botones: se hunden un poco al pulsar y vuelven con un rebote mínimo. */
+.au-button {
+  transition:
+    background-color var(--au-duration-instant) var(--au-ease),
+    border-color var(--au-duration-instant) var(--au-ease),
+    color var(--au-duration-instant) var(--au-ease),
+    box-shadow var(--au-duration-fast) var(--au-ease),
+    opacity var(--au-duration-fast) var(--au-ease),
+    transform var(--au-duration-fast) var(--au-ease-spring);
+}
+.au-button:not(:disabled, [data-disabled]):active { transform: scale(0.97); transition-duration: 40ms; }
+
+/* Tarjetas interactivas: se levantan un píxel. */
+.au-card--interactive { transition: border-color var(--au-duration-fast) var(--au-ease), box-shadow var(--au-duration-medium) var(--au-ease), transform var(--au-duration-medium) var(--au-ease-out); }
+.au-card--interactive:hover { transform: translateY(-1px); box-shadow: var(--au-shadow-popup); }
+.au-card--interactive:active { transform: none; transition-duration: 60ms; }
+
+/* Anillo de foco: crece desde el borde en vez de aparecer de golpe. */
+:where(.au-textfield, .au-textarea, .au-select__activator, .au-combo__field, .au-number) {
+  transition: border-color var(--au-duration-fast) var(--au-ease), box-shadow var(--au-duration-fast) var(--au-ease-out);
+}
+
+/* ------------------------------------------------------------------ */
+/* Controles de selección                                              */
+/* ------------------------------------------------------------------ */
+.au-check__box { transition: background-color var(--au-duration-fast) var(--au-ease), border-color var(--au-duration-fast) var(--au-ease), box-shadow var(--au-duration-fast) var(--au-ease); }
+.au-check__box[data-state='checked'] .au-check__mark,
+.au-check__box[data-state='indeterminate'] .au-check__mark { animation: au-pop var(--au-duration-slow) var(--au-ease-spring); }
+.au-check:active .au-check__box { transform: scale(0.9); }
+.au-check__box { transition-property: background-color, border-color, box-shadow, transform; }
+
+.au-radio__dot { transition: background-color var(--au-duration-fast) var(--au-ease), border-color var(--au-duration-fast) var(--au-ease), transform var(--au-duration-fast) var(--au-ease); }
+.au-radio__dot[data-state='checked'] .au-radio__inner { animation: au-pop var(--au-duration-slow) var(--au-ease-spring); }
+.au-radio:active .au-radio__dot { transform: scale(0.9); }
+
+@keyframes au-pop { from { transform: scale(0.4); opacity: 0; } }
+
+/* Switch: el pulgar viaja con un rebote y se estira mientras se pulsa. */
+.au-switch__track { transition: background-color var(--au-duration-medium) var(--au-ease); }
+.au-switch__thumb { transition: transform var(--au-duration-slow) var(--au-ease-spring), width var(--au-duration-fast) var(--au-ease); }
+.au-switch:active .au-switch__thumb { width: 15px; }
+.au-switch:active .au-switch__thumb[data-state='checked'] { transform: translateX(9px); }
+
+/* Chevrons y cues que giran */
+:where(.au-accordion__cue, .au-select__cue, .au-nav__chev, .au-tree__chev, .au-combo__cue) {
+  transition: transform var(--au-duration-medium) var(--au-ease-in-out);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gráficos: se dibujan al montarse y al cambiar los datos             */
+/* ------------------------------------------------------------------ */
+.au-line__stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: au-draw var(--au-chart-duration, 900ms) var(--au-ease-in-out) forwards;
+}
+.au-line__area { animation: au-fade-in var(--au-chart-duration, 900ms) var(--au-ease) both; animation-delay: 200ms; }
+.au-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: au-grow var(--au-duration-slower) var(--au-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+.au-donut__svg { animation: au-donut-in 700ms var(--au-ease-out) both; transform-origin: center; }
+.au-spark__stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: au-draw 700ms var(--au-ease-in-out) forwards; }
+.au-spark__area, .au-spark__dot { animation: au-fade-in 500ms var(--au-ease) 300ms both; }
+.au-chart__tip { animation: au-fade-in var(--au-duration-fast) var(--au-ease-out); }
+
+@keyframes au-draw { to { stroke-dashoffset: 0; } }
+@keyframes au-grow { from { transform: scaleY(0); } }
+@keyframes au-fade-in { from { opacity: 0; } }
+@keyframes au-donut-in { from { transform: rotate(-90deg) scale(0.92); opacity: 0; } }
+
+/* Progreso circular y barra: ya interpolan su valor; al montarse arrancan desde 0. */
+.au-progress__fill:not([data-state='indeterminate']) { animation: au-fill-in var(--au-duration-slower) var(--au-ease-out); }
+@keyframes au-fill-in { from { width: 0; } }
+
+/* ------------------------------------------------------------------ */
+/* Toasts: entran con un ligero rebote                                 */
+/* ------------------------------------------------------------------ */
+.au-toast-enter-active { transition: opacity var(--au-duration-slow) var(--au-ease-out), transform var(--au-duration-slower) var(--au-ease-spring) !important; }
+.au-toast-enter-from { opacity: 0; transform: translateY(16px) scale(0.96) !important; }
+
+/* ------------------------------------------------------------------ */
+/* Cambio de tema (View Transitions)                                    */
+/* ------------------------------------------------------------------ */
+::view-transition-group(root) { animation-duration: var(--au-duration-slower); }
+:root[data-au-theme-transition='reveal']::view-transition-old(root),
+:root[data-au-theme-transition='reveal']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-au-theme-transition='fade']::view-transition-old(root) { animation: au-vt-out var(--au-duration-slower) var(--au-ease) both; }
+:root[data-au-theme-transition='fade']::view-transition-new(root) { animation: au-vt-in var(--au-duration-slower) var(--au-ease) both; }
+@keyframes au-vt-out { to { opacity: 0; } }
+@keyframes au-vt-in { from { opacity: 0; } }
+
+/* <TransitionGroup name="au-tree">: las filas nuevas bajan desde su padre; las demás se desplazan. */
+.au-tree-move { transition: transform var(--au-duration-medium) var(--au-ease-in-out); }
+.au-tree-enter-active { transition: opacity var(--au-duration-medium) var(--au-ease-out), transform var(--au-duration-medium) var(--au-ease-out); }
+.au-tree-enter-from { opacity: 0; transform: translateY(-6px); }
+
+/* Grupo de botones múltiple (negrita, cursiva…): cada botón se enciende con fundido y un rebote mínimo. */
+.au-seg:not(.au-seg--single) .au-seg__item {
+  transition:
+    background-color var(--au-duration-fast) var(--au-ease),
+    color var(--au-duration-fast) var(--au-ease),
+    box-shadow var(--au-duration-fast) var(--au-ease),
+    transform var(--au-duration-fast) var(--au-ease-spring);
+}
+.au-seg:not(.au-seg--single) .au-seg__item[data-state='on'] { animation: au-seg-on var(--au-duration-slow) var(--au-ease-spring); }
+.au-seg__item:active { transform: scale(0.95); transition-duration: 40ms; }
+@keyframes au-seg-on { from { transform: scale(0.92); } }

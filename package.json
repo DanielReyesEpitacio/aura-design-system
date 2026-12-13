@@ -1,0 +1,59 @@
+{
+  "name": "@quetzalcoders/aura-ui",
+  "version": "0.1.0",
+  "description": "Aura Design System: componentes Vue 3 con la API de Vuetify y estética de IDE, sobre @vuetify/v0.",
+  "type": "module",
+  "keywords": [
+    "vue",
+    "vue3",
+    "components",
+    "design-system",
+    "ui",
+    "vuetify"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/aura-ui.js",
+  "module": "./dist/aura-ui.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/aura-ui.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "vue-tsc -b",
+    "build": "vue-tsc -b && vite build && vue-tsc -p tsconfig.lib.json",
+    "build:docs": "vite build --mode docs",
+    "preview:docs": "vite preview --outDir dist-docs",
+    "prepublishOnly": "pnpm run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@vuetify/v0": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1",
+    "vue-tsc": "^3.3.14"
+  },
+  "packageManager": "pnpm@12.4.1"
+}
