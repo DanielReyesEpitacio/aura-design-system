@@ -25,6 +25,29 @@ const codeMatrix = `<!-- color: de qué color es · variant: cómo se pinta -->
 
 <!-- Cualquier color CSS también vale -->
 <AuButton color="#7c5cff">Marca</AuButton>`
+const themeColors = ['secondary', 'brand'] as const
+const codeThemeColors = `// main.ts: colores propios, uno por tema
+createAura({
+  theme: {
+    themes: {
+      light: { colors: { secondary: '#d6336c', brand: '#0f9d8a' } },
+      dark: { colors: { secondary: '#f06595', brand: '#38c9b4' } },
+    },
+  },
+})
+
+// Opcional, para que el editor los autocomplete en color="…"
+declare module '@quetzalcoders/aura-design-system' {
+  interface AuraThemeColors { secondary: string; brand: string }
+}
+
+<!-- Y se usan por nombre en cualquier componente -->
+<AuButton color="secondary">Secundario</AuButton>
+<AuButton color="brand" variant="tonal">Marca</AuButton>
+<AuTag color="brand">Nuevo</AuTag>`
+const codeSegColor = `<AuSegmented v-model="vista" color="primary" :options="opciones" />
+<AuSegmented v-model="vista" color="brand" base-color="brand" :options="opciones" />
+<AuSegmented v-model="formato" multiple color="success" :options="formatos" size="sm" />`
 const codeVariants = `<AuButton color="primary">Guardar</AuButton>
 <AuButton>Cancelar</AuButton>
 <AuButton color="error">Eliminar</AuButton>
@@ -39,7 +62,7 @@ const codeToolbar = `<AuTooltip text="Ejecutar" shortcut="Mayús+F10">
   <DocPage
     category="Componentes"
     title="Botones"
-    description="Disparan acciones. Como en Vuetify, color y estilo van por separado: color dice qué significa (primary, error…) y variant cómo se pinta (flat, tonal, outlined, text…)."
+    description="Disparan acciones. Color y estilo van por separado: color dice qué significa (primary, error…) y variant cómo se pinta (flat, tonal, outlined, text…)."
     :components="['AuButton', 'AuSegmented']"
     :primitives="['ButtonRoot', 'ToggleGroup', 'ToggleRoot']"
     :dos="['Una acción primaria por vista o diálogo, a la derecha del grupo.', 'Verbos concretos: «Guardar cambios», «Crear proyecto».', 'Botones de solo icono siempre con aria-label y tooltip.']"
@@ -55,6 +78,13 @@ const codeToolbar = `<AuTooltip text="Ejecutar" shortcut="Mayús+F10">
         </template>
         <code>#7c5cff</code>
         <span v-for="v in variants" :key="v"><AuButton color="#7c5cff" :variant="v" size="sm">Botón</AuButton></span>
+      </div>
+    </Example>
+
+    <Example title="Colores propios del tema" description="Define colores con nombre en createAura() y úsalos con color=&quot;…&quot;. Cambian solos con el tema (prueba el selector de arriba) y el texto encima se calcula para que se lea." :code="codeThemeColors" column>
+      <div v-for="c in themeColors" :key="c" style="display: flex; gap: 8px; align-items: center">
+        <code style="width: 80px">{{ c }}</code>
+        <AuButton v-for="v in variants" :key="v" :color="c" :variant="v">Botón</AuButton>
       </div>
     </Example>
 
@@ -125,6 +155,12 @@ const codeToolbar = `<AuTooltip text="Ejecutar" shortcut="Mayús+F10">
       <AuSegmented v-model="view" :options="[{ label: 'Lista', value: 'list', icon: 'menu' }, { label: 'Tablero', value: 'board', icon: 'grid' }, { label: 'Calendario', value: 'cal', icon: 'calendar' }]" />
       <AuSegmented v-model="bold" multiple :options="[{ value: 'b', label: 'N' }, { value: 'i', label: 'K' }, { value: 'u', label: 'S' }]" size="sm" />
       <span class="doc-muted">Vista: {{ view }} · Formato: {{ bold.join(', ') || 'ninguno' }}</span>
+    </Example>
+
+    <Example title="Color del segmentado" description="color pinta la opción elegida y base-color el texto de las demás; sin ellos se queda el aspecto neutro. Aceptan colores del sistema, del tema o CSS." :code="codeSegColor">
+      <AuSegmented v-model="view" color="primary" :options="[{ label: 'Lista', value: 'list', icon: 'menu' }, { label: 'Tablero', value: 'board', icon: 'grid' }, { label: 'Calendario', value: 'cal', icon: 'calendar' }]" />
+      <AuSegmented v-model="view" color="brand" base-color="brand" :options="[{ label: 'Lista', value: 'list' }, { label: 'Tablero', value: 'board' }, { label: 'Calendario', value: 'cal' }]" />
+      <AuSegmented v-model="bold" multiple color="success" :options="[{ value: 'b', label: 'N' }, { value: 'i', label: 'K' }, { value: 'u', label: 'S' }]" size="sm" />
     </Example>
 
     <Example title="Pie de diálogo" description="Orden estándar: secundaria a la izquierda, primaria a la derecha, alineadas al final." panel>

@@ -3,7 +3,7 @@ import AuDataTable from './AuDataTable.vue'
 import { dataTableDefaults, type DataTableProps } from './datatable'
 
 /**
- * Tabla de datos paginada en el backend, como `v-data-table-server`. Misma API y slots que
+ * Tabla de datos paginada en el backend. Misma API y slots que
  * AuDataTable, pero no ordena, busca ni pagina: emite `update:options`
  * ({ page, itemsPerPage, sortBy, groupBy, search }) y tú le pasas la página (`items`),
  * el total (`items-length`) y `loading` mientras llega.

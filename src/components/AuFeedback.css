@@ -27,11 +27,12 @@
   justify-content: center;
 }
 
-.au-divider { border: 0; margin: 0; background: var(--au-border-strong); flex: none; }
+.au-divider { border: 0; margin: 0; background: var(--au-divider-color, var(--au-border-strong)); flex: none; }
 .au-divider--h { height: 1px; width: 100%; }
 .au-divider--v { width: 1px; align-self: stretch; min-height: 16px; }
 .au-divider-label { display: flex; align-items: center; gap: 12px; color: var(--au-text-secondary); font-size: var(--au-text-sm); }
-.au-divider-label::before, .au-divider-label::after { content: ''; flex: 1; height: 1px; background: var(--au-border-strong); }
+.au-divider-label::before, .au-divider-label::after { content: ''; flex: 1; height: 1px; background: var(--au-divider-color, var(--au-border-strong)); }
+.au-divider-label[data-colored] { color: var(--au-divider-color); font-weight: var(--au-weight-semibold); }
 
 .au-spinner {
   display: inline-block;

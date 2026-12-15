@@ -3,15 +3,27 @@ import { onBeforeUnmount, ref } from 'vue'
 import DocPage from '../../DocPage.vue'
 import Example from '../../Example.vue'
 import {
-  AuBanner, AuButton, AuProgress, AuProgressCircle, AuSpinner, AuSkeleton, AuEmptyState, AuCard, useToast,
+  AuPullToRefresh, AuBanner, AuButton, AuProgress, AuProgressCircle, AuSpinner, AuSkeleton, AuEmptyState, AuCard, useToast,
 } from '../../../components'
 
 const toast = useToast()
+const pullItems = ref(['Despliegue #482 completado', 'Nuevo comentario en PR #91', 'Factura de diciembre disponible'])
+let pullCount = 0
+function onPull({ done }: { done: () => void }) {
+  setTimeout(() => {
+    pullItems.value = [`Aviso nuevo #${++pullCount}`, ...pullItems.value].slice(0, 6)
+    done()
+  }, 1200)
+}
+const codePull = `<AuPullToRefresh @load="({ done }) => recargar().then(done)">
+  <ul>…</ul>
+</AuPullToRefresh>`
 const upload = ref(12)
 const timer = setInterval(() => (upload.value = upload.value >= 100 ? 0 : upload.value + 4), 300)
 onBeforeUnmount(() => clearInterval(timer))
 const loading = ref(true)
 const banners = ref({ beta: true })
+const alertShown = ref(true)
 
 function undoable() {
   toast.push({ title: '3 elementos archivados', type: 'neutral', action: { label: 'Deshacer', onClick: () => toast.info('Restaurados') } })
@@ -44,6 +56,22 @@ toast.push({ title: '3 elementos archivados', action: { label: 'Deshacer', onCli
       <AuBanner v-if="banners.beta" type="info" dismissible @dismiss="banners.beta = false">Estás usando la nueva tabla de datos (beta).</AuBanner>
     </Example>
 
+    <Example title="Variantes del banner" description="variant (tonal por defecto, flat, elevated, outlined, text, plain), franja de color con border y border-color, density y elevation." column>
+      <AuBanner type="info" variant="flat" title="Flat" text="Relleno del color." />
+      <AuBanner type="success" variant="outlined" title="Outlined" text="Solo el borde." />
+      <AuBanner type="warning" border="start" title="Franja a la izquierda" text="border=&quot;start&quot; (también top, end y bottom)." />
+      <AuBanner type="error" border="top" variant="outlined" title="Franja arriba" text="Con variante outlined." />
+      <AuBanner color="primary" variant="elevated" :elevation="3" icon="zap" title="Color propio y sombra" text="Cualquier color del tema o CSS." />
+      <AuBanner type="info" variant="text" density="compact" text="variant=&quot;text&quot; y density=&quot;compact&quot;: sin fondo, para notas en línea." />
+    </Example>
+
+    <Example title="Banner destacado" description="prominent agranda el icono y centra el contenido; #append para acciones y close-icon/close-label para la X. v-model lo vuelve a mostrar." column>
+      <AuBanner v-model="alertShown" type="warning" prominent closable title="Mantenimiento programado" text="El sábado de 02:00 a 04:00 la API puede responder con lentitud.">
+        <template #append><AuButton size="sm">Ver detalles</AuButton></template>
+      </AuBanner>
+      <AuButton v-if="!alertShown" size="sm" @click="alertShown = true">Volver a mostrar</AuButton>
+    </Example>
+
     <Example title="Toasts" description="Notificaciones efímeras abajo a la derecha. Se cierran solas (los errores tardan más) y pausan el contenido detrás." :code="codeToast">
       <AuButton @click="toast.success('Cambios guardados')">Éxito</AuButton>
       <AuButton @click="toast.info('Nueva versión disponible', 'Recarga para actualizar.')">Información</AuButton>
@@ -71,7 +99,7 @@ toast.push({ title: '3 elementos archivados', action: { label: 'Deshacer', onCli
     <Example title="Carga" description="Spinner para acciones cortas; skeleton para contenido con forma conocida.">
       <div class="doc-grid-2">
         <AuCard title="Actividad reciente">
-          <template #actions><AuButton size="sm" variant="text" @click="loading = !loading">{{ loading ? 'Cargar' : 'Reiniciar' }}</AuButton></template>
+          <template #append><AuButton size="sm" variant="text" @click="loading = !loading">{{ loading ? 'Cargar' : 'Reiniciar' }}</AuButton></template>
           <div v-if="loading" class="fb-skel">
             <div v-for="i in 3" :key="i" class="fb-skel__row"><AuSkeleton circle width="28px" height="28px" /><AuSkeleton :lines="2" /></div>
           </div>
@@ -90,6 +118,13 @@ toast.push({ title: '3 elementos archivados', action: { label: 'Deshacer', onCli
         <AuCard padding="none"><AuEmptyState title="Aún no hay proyectos" description="Crea tu primer proyecto o importa uno desde Git." icon="box"><AuButton color="primary" icon="plus">Nuevo proyecto</AuButton><AuButton icon="branch">Importar</AuButton></AuEmptyState></AuCard>
         <AuCard padding="none"><AuEmptyState title="Sin resultados para «facturas 2019»" description="Prueba con otros términos o quita algún filtro." icon="search" compact><AuButton size="sm">Limpiar filtros</AuButton></AuEmptyState></AuCard>
       </div>
+    </Example>
+    <Example title="Deslizar para actualizar" description="Arrastra la lista hacia abajo (con el dedo o con el ratón) y suelta pasado el umbral: emite load y espera a done()." :code="codePull">
+      <AuPullToRefresh style="width: 320px; height: 220px; border: 1px solid var(--au-border-strong); border-radius: var(--au-radius-lg)" @load="onPull">
+        <ul style="margin: 0; padding: 0; list-style: none">
+          <li v-for="m in pullItems" :key="m" style="padding: 10px 14px; border-bottom: 1px solid var(--au-border)">{{ m }}</li>
+        </ul>
+      </AuPullToRefresh>
     </Example>
   </DocPage>
 </template>

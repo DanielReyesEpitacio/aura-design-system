@@ -36,7 +36,7 @@ const codeNumber = `<AuNumberField v-model="port" label="Puerto" :min="1" :max="
   <DocPage
     category="Componentes"
     title="Campos de texto"
-    description="Entrada de texto libre, números, códigos y archivos. Todos comparten anatomía: etiqueta arriba, control de 28px, ayuda o error debajo. La validación tiene la API de Vuetify: rules, validate-on, error-messages… y se coordina con AuForm."
+    description="Entrada de texto libre, números, códigos y archivos. Todos comparten anatomía: etiqueta arriba, control de 28px, ayuda o error debajo. La validación se configura con rules, validate-on, error-messages… y se coordina con AuForm."
     :components="['AuTextField', 'AuTextarea', 'AuNumberField', 'AuOtp', 'AuFileDrop']"
     :primitives="['InputRoot', 'InputControl', 'InputError', 'NumberFieldRoot', 'OtpRoot']"
     :dos="['Etiqueta siempre visible; el placeholder sólo da un ejemplo.', 'Valida al escribir después del primer error, no antes.', 'Usa mono para valores técnicos (rutas, claves, puertos).']"

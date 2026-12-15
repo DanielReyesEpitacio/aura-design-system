@@ -3,11 +3,32 @@ import { ref } from 'vue'
 import DocPage from '../../DocPage.vue'
 import Example from '../../Example.vue'
 import {
-  AuTable, AuDataTable, AuDataTableServer, AuBadge, AuAvatar, AuButton, AuMenu, AuSegmented, AuTextField,
+  AuTable, AuDataTable, AuDataTableServer, AuDataTableVirtual, AuBadge, AuAvatar, AuButton, AuMenu, AuSegmented, AuTextField,
   AuSparkline, AuEmptyState, AuSwitch, AuProperties, AuCheckbox, AuIcon,
   type DataTableHeader, type DataTableOptions, type SortItem,
 } from '../../../components'
 import { users, orders, services, eur, type User } from '../../mock'
+
+const levels = ['info', 'warn', 'error', 'debug'] as const
+const services10k = ['api', 'web', 'worker', 'auth', 'billing']
+const bigLogs = Array.from({ length: 10000 }, (_, i) => ({
+  id: i + 1,
+  ts: new Date(Date.UTC(2026, 11, 15, 8, 0, 0) + i * 7000).toISOString().slice(11, 19),
+  service: services10k[(i * 7) % services10k.length]!,
+  level: levels[(i * 13) % 17 === 0 ? 2 : (i * 5) % 9 === 0 ? 1 : i % 4 === 3 ? 3 : 0],
+  message: `Petición ${(i * 2654435761) % 100000} procesada en ${(i * 37) % 900 + 12} ms`,
+}))
+const bigHeaders = [
+  { key: 'id', title: '#', width: 70, mono: true },
+  { key: 'ts', title: 'Hora', width: 90, mono: true },
+  { key: 'service', title: 'Servicio', width: 100 },
+  { key: 'level', title: 'Nivel', width: 80 },
+  { key: 'message', title: 'Mensaje' },
+]
+const bigSelected = ref<number[]>([])
+const bigSearch = ref('')
+const codeVirtual = `<AuDataTableVirtual :headers="headers" :items="logs" height="360"
+  show-select v-model="selected" :search="search" />`
 
 const statusColor = (s: string) => (s === 'Activo' ? 'success' : s === 'Invitado' ? 'primary' : 'error') as 'success' | 'primary' | 'error'
 const orderColor = (s: string) => ({ Pagado: 'success', Pendiente: 'warning', Reembolsado: 'neutral', Fallido: 'error' } as const)[s as 'Pagado']
@@ -167,7 +188,7 @@ const slotsRef = [
   <DocPage
     category="Componentes"
     title="Tablas"
-    description="Tres componentes, como en Vuetify: AuTable para una tabla HTML con estilo; AuDataTable cuando tienes los datos en el navegador (ordena, busca, selecciona, expande, agrupa y pagina); AuDataTableServer cuando la paginación, el orden y la búsqueda los hace el backend."
+    description="Tres componentes: AuTable para una tabla HTML con estilo; AuDataTable cuando tienes los datos en el navegador (ordena, busca, selecciona, expande, agrupa y pagina); AuDataTableServer cuando la paginación, el orden y la búsqueda los hace el backend."
     :components="['AuTable', 'AuDataTable', 'AuDataTableServer']"
     :primitives="['Checkbox']"
     :dos="['AuTable para tablas pequeñas y estáticas que maquetas tú.', 'AuDataTable hasta unos pocos miles de filas ya cargadas.', 'AuDataTableServer cuando los datos viven en el backend o son muchos.', 'Alinea a la derecha números y fechas (align: \'end\').']"
@@ -301,13 +322,19 @@ const slotsRef = [
       </div>
     </Example>
 
-    <Example title="Slots de AuDataTable y AuDataTableServer" description="Los mismos nombres que en Vuetify." column>
+    <Example title="Slots de AuDataTable y AuDataTableServer" description="Los mismos nombres en ambos componentes." column>
       <AuTable density="compact" style="width: 100%">
         <thead><tr><th style="width: 26%">Slot</th><th>Para qué</th><th style="width: 38%">Props</th></tr></thead>
         <tbody>
           <tr v-for="[name, what, p] in slotsRef" :key="name"><td><code>{{ name }}</code></td><td>{{ what }}</td><td class="dt-props">{{ p }}</td></tr>
         </tbody>
       </AuTable>
+    </Example>
+    <Example title="Tabla virtual" :description="`10.000 filas: solo se dibujan las visibles. Ordena, busca y selecciona igual que AuDataTable, sin paginación. ${bigSelected.length} seleccionadas.`" :code="codeVirtual" column>
+      <AuTextField v-model="bigSearch" placeholder="Buscar en 10.000 filas…" style="max-width: 280px" />
+      <AuDataTableVirtual v-model="bigSelected" :headers="bigHeaders" :items="bigLogs" :search="bigSearch" height="360" density="compact" show-select>
+        <template #item.level="{ value }"><AuBadge :type="value === 'error' ? 'error' : value === 'warn' ? 'warning' : value === 'debug' ? 'neutral' : 'info'">{{ value }}</AuBadge></template>
+      </AuDataTableVirtual>
     </Example>
   </DocPage>
 </template>

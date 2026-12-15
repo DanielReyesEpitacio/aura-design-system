@@ -1,26 +1,25 @@
 {
-  "name": "@quetzalcoders/aura-ui",
+  "name": "@quetzalcoders/aura-design-system",
   "version": "0.1.0",
-  "description": "Aura Design System: componentes Vue 3 con la API de Vuetify y estética de IDE, sobre @vuetify/v0.",
+  "description": "Aura Design System: componentes Vue 3 con estética de IDE.",
   "type": "module",
   "keywords": [
     "vue",
     "vue3",
     "components",
     "design-system",
-    "ui",
-    "vuetify"
+    "ui"
   ],
   "files": [
     "dist"
   ],
-  "main": "./dist/aura-ui.js",
-  "module": "./dist/aura-ui.js",
+  "main": "./dist/aura-design-system.js",
+  "module": "./dist/aura-design-system.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "import": "./dist/aura-ui.js"
+      "import": "./dist/aura-design-system.js"
     },
     "./style.css": "./dist/style.css",
     "./fonts.css": "./dist/fonts.css",

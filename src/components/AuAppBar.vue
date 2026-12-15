@@ -4,7 +4,7 @@ import { useColor, type AuColor } from './color'
 import { useLayoutItem } from './layout'
 
 /**
- * Barra superior de la aplicación, como `v-app-bar`. Dentro de `AuApp` se fija arriba
+ * Barra superior de la aplicación. Dentro de `AuApp` se fija arriba
  * (o abajo con `location="bottom"`) y empuja a `AuMain`; fuera, es una barra normal.
  *
  * ```vue
@@ -47,7 +47,7 @@ const props = withDefaults(
   }>(),
   { density: 'default', extensionHeight: 40, location: 'top', scrollThreshold: 300, tag: 'header' },
 )
-/** Visible (true) u oculta. Como `v-model` de `v-app-bar`. */
+/** Visible (true) u oculta. */
 const model = defineModel<boolean>({ default: true })
 defineSlots<{
   default?: () => unknown

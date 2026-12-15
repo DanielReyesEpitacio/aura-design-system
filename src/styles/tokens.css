@@ -38,6 +38,8 @@
   --au-radius-lg: 8px;
   --au-radius-xl: 12px;
   --au-radius-full: 999px;
+  /* Botones y controles segmentados (un mismo radio para todo lo que se pulsa). */
+  --au-radius-button: var(--au-radius-md);
 
   /* Tamaños de control */
   --au-control-sm: 24px;

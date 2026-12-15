@@ -12,20 +12,20 @@ const principles = [
 
 const counts = { components: 60, pages: sections[1]!.routes.length, templates: sections[2]!.routes.length }
 
-const install = `npm install @quetzalcoders/aura-ui
+const install = `pnpm add @quetzalcoders/aura-design-system
 
 // main.ts
 import { createApp } from 'vue'
-import { createAura } from '@quetzalcoders/aura-ui'
-import '@quetzalcoders/aura-ui/style.css'   // estilos y tokens
-import '@quetzalcoders/aura-ui/fonts.css'   // opcional: Inter y JetBrains Mono
+import { createAura } from '@quetzalcoders/aura-design-system'
+import '@quetzalcoders/aura-design-system/style.css'   // estilos y tokens
+import '@quetzalcoders/aura-design-system/fonts.css'   // opcional: Inter y JetBrains Mono
 
 createApp(App).use(createAura()).mount('#app')
 
 // createAura() registra todos los componentes: úsalos sin importarlos
 <AuButton color="primary">Guardar</AuButton>
 
-// o regístralos tú: createAura({ components: false }) + import { AuButton } from '@quetzalcoders/aura-ui'`
+// o regístralos tú: createAura({ components: false }) + import { AuButton } from '@quetzalcoders/aura-design-system'`
 </script>
 
 <template>

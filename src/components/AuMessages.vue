@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AuIcon from './AuIcon.vue'
 
-/** Zona de mensajes bajo un campo (VMessages): errores con icono o ayuda. */
+/** Zona de mensajes bajo un campo: errores con icono o ayuda. */
 defineProps<{ type: 'error' | 'hint'; messages: string[] }>()
 </script>
 

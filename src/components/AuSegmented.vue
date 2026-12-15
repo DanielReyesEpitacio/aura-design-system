@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ToggleGroup, ToggleRoot } from '@vuetify/v0'
 import AuIcon from './AuIcon.vue'
 import type { IconName } from './icons'
+import { useColor, type AuColor } from './color'
 
 /**
  * Control segmentado sobre ToggleGroup: cambiar de vista, filtrar, alinear.
@@ -16,10 +17,24 @@ const props = withDefaults(
     size?: 'sm' | 'md'
     label?: string
     block?: boolean
+    /** Color de la opción elegida (del sistema, del tema o CSS). Sin él, la opción elegida es una tarjeta clara. */
+    color?: AuColor
+    /** Color del texto de las opciones no elegidas. Sin él, el texto secundario. */
+    baseColor?: AuColor
   }>(),
   { size: 'md' },
 )
 const model = defineModel<T | T[]>()
+
+const selectedAttrs = useColor(() => props.color)
+const baseAttrs = useColor(() => props.baseColor)
+const isSelected = (value: T) =>
+  props.multiple ? Array.isArray(model.value) && model.value.includes(value) : model.value === value
+/** Clase y estilo de cada opción según esté elegida o no (sólo si se pasó `color` / `base-color`). */
+function itemColor(value: T) {
+  if (isSelected(value)) return props.color ? { class: [...selectedAttrs.value.class, 'au-seg__item--colored'], style: selectedAttrs.value.style } : {}
+  return props.baseColor ? { class: [...baseAttrs.value.class, 'au-seg__item--base'], style: baseAttrs.value.style } : {}
+}
 
 const thumbEl = ref<HTMLElement>()
 const thumb = ref({ x: 0, y: 0, w: 0, h: 0, visible: false, ready: false })
@@ -61,20 +76,23 @@ watch(
       v-if="!multiple"
       ref="thumbEl"
       class="au-seg__thumb"
+      :class="color ? [...selectedAttrs.class, 'au-seg__thumb--colored'] : null"
       aria-hidden="true"
       :data-ready="thumb.ready || undefined"
       :data-visible="thumb.visible || undefined"
-      :style="{ transform: `translate(${thumb.x}px, ${thumb.y}px)`, width: `${thumb.w}px`, height: `${thumb.h}px` }"
+      :style="[color ? selectedAttrs.style : null, { transform: `translate(${thumb.x}px, ${thumb.y}px)`, width: `${thumb.w}px`, height: `${thumb.h}px` }]"
     />
     <ToggleRoot
       v-for="opt in options"
       :key="String(opt.value)"
       class="au-seg__item"
+      :class="itemColor(opt.value).class"
+      :style="itemColor(opt.value).style"
       :value="opt.value"
       :disabled="opt.disabled"
       :aria-label="opt.label ? undefined : String(opt.value)"
     >
-      <slot name="item" :item="opt" :selected="multiple ? (Array.isArray(model) && model.includes(opt.value)) : model === opt.value">
+      <slot name="item" :item="opt" :selected="isSelected(opt.value)">
         <slot name="prepend" :item="opt"><AuIcon v-if="opt.icon" :name="opt.icon" /></slot>
         <span v-if="opt.label || $slots.title"><slot name="title" :item="opt">{{ opt.label }}</slot></span>
       </slot>
@@ -135,6 +153,13 @@ watch(
     width var(--au-duration-slow) var(--au-ease-in-out),
     opacity var(--au-duration-fast) var(--au-ease);
 }
+/* color / base-color */
+.au-seg__item--base:not([data-state='on']),
+.au-seg__item--base:not([data-state='on']):hover { color: var(--au-c-text); }
+.au-seg__item.au-seg__item--colored[data-state='on'] { background: var(--au-c); color: var(--au-c-on); box-shadow: none; }
+.au-seg--single .au-seg__item.au-seg__item--colored[data-state='on'] { background: transparent; }
+.au-seg__thumb.au-seg__thumb--colored { background: var(--au-c); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16); }
+
 .au-seg__item:focus-visible { outline: 2px solid var(--au-focus); outline-offset: 0; }
 .au-seg__item[data-disabled] { color: var(--au-text-disabled); cursor: default; }
 </style>

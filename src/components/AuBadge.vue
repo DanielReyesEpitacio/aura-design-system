@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useColor, type AuColor } from './color'
 
-/** Etiqueta pequeña de estado. `color` como en Vuetify; `variant`: tonal (por defecto), flat u outlined. */
+/** Etiqueta pequeña de estado. `color`: color del tema o CSS; `variant`: tonal (por defecto), flat u outlined. */
 const props = withDefaults(defineProps<{ color?: AuColor; variant?: 'tonal' | 'flat' | 'outlined' }>(), {
   color: 'neutral',
   variant: 'tonal',

@@ -2,6 +2,7 @@
 import DocPage from '../../DocPage.vue'
 import Example from '../../Example.vue'
 import { AuStat, AuLineChart, AuBarChart, AuDonut, AuSparkline, AuCard } from '../../../components'
+import { ref } from 'vue'
 import { months, revenue, signupsByChannel, plans, keur } from '../../mock'
 
 const codeLine = `<AuLineChart
@@ -16,6 +17,13 @@ const codeLine = `<AuLineChart
 const codeStat = `<AuStat label="Ingresos" value="94.200 €" :delta="12.4"
   delta-label="vs. mes anterior" :trend="[…]" icon="chart" />
 <AuStat label="Tasa de error" value="0,8 %" :delta="0.3" inverse />`
+const hiddenSlices = ref<number[]>([])
+const traffic = [
+  { label: 'Orgánico', value: 4200 },
+  { label: 'Directo', value: 2600 },
+  { label: 'Referidos', value: 1300 },
+  { label: 'Pago', value: 900, color: 'warning' },
+]
 </script>
 
 <template>
@@ -53,6 +61,12 @@ const codeStat = `<AuStat label="Ingresos" value="94.200 €" :delta="12.4"
 
     <Example title="Proporciones" description="Donut con leyenda de valores y porcentajes; resalta al pasar por la leyenda o el arco.">
       <AuCard title="Clientes por plan" style="width: 100%; max-width: 480px"><AuDonut :data="plans" center-label="Clientes" /></AuCard>
+    </Example>
+
+    <Example title="Tarta, hueco y esquinas" description="inner-cut fija el hueco en % (0 = tarta), gap separa porciones, rounded redondea esquinas y legend cambia de sitio. Pulsa la leyenda para ocultar una porción (v-model:hidden). color por porción o palette.">
+      <AuDonut :data="traffic" inner-cut="0" legend="bottom" :gap="3" :size="150" title="Tarta" />
+      <AuDonut :data="traffic" inner-cut="70" :gap="4" :rounded="4" legend="bottom" :size="150" title="Anillo redondeado" center-label="Visitas" />
+      <AuDonut v-model:hidden="hiddenSlices" :data="traffic" :palette="['#6366f1', '#22c55e', '#06b6d4', '#f43f5e']" :thickness="26" :size="150" title="Paleta propia" center-label="Visitas" />
     </Example>
 
     <Example title="Minigráficos" description="Tendencia sin ejes para tablas y tarjetas.">

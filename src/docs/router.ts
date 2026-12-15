@@ -36,6 +36,12 @@ export const sections: { title: string; routes: DocRoute[] }[] = [
     ],
   },
   {
+    title: 'Patrones',
+    routes: [
+      { path: '/patrones/chat', title: 'Chat', component: () => import('./pages/patterns/Chat.vue') },
+    ],
+  },
+  {
     title: 'Plantillas',
     routes: [
       { path: '/plantillas/dashboard', title: 'Dashboard', icon: 'grid', bare: true, component: () => import('./pages/templates/Dashboard.vue') },

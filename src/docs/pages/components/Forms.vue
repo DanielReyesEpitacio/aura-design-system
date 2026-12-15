@@ -113,7 +113,7 @@ form.value.resetValidation() // sólo quita los errores`
       </AuForm>
     </Example>
 
-    <Example title="API de validación" description="Igual que Vuetify: validate-on (input, blur, submit, invalid-input + lazy/eager), reglas async, error-messages externos, fast-fail y los métodos validate(), reset() y resetValidation()." :code="codeApi">
+    <Example title="API de validación" description="validate-on (input, blur, submit, invalid-input + lazy/eager), reglas async, error-messages externos, fast-fail y los métodos validate(), reset() y resetValidation()." :code="codeApi">
       <div class="fm">
         <div class="fm-filters">
           <AuSelect v-model="apiOn" label="validate-on" :options="(['input', 'blur', 'submit', 'invalid-input', 'lazy', 'eager'] as ValidateOn[]).map((x) => ({ label: x, value: x }))" />

@@ -2,6 +2,10 @@ import type { ThemeDefinition } from '../components'
 
 /** Temas de ejemplo que registra la documentación además de `light` y `dark`. */
 export const exampleThemes: Record<string, ThemeDefinition> = {
+  // Colores propios: se usan como color="secondary" / color="brand" en cualquier componente.
+  // Los demás temas los heredan de light / dark.
+  light: { colors: { secondary: '#d6336c', brand: '#0f9d8a' } },
+  dark: { colors: { secondary: '#f06595', brand: '#38c9b4' } },
   violeta: {
     label: 'Violeta',
     colors: { accent: '#7c5cff', chart1: '#7c5cff' },

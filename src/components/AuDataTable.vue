@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
-import { computed, ref, watch, type VNode } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, type ComponentPublicInstance, type VNode } from 'vue'
+import { useLocale } from './locale'
 import AuTable from './AuTable.vue'
 import AuIcon from './AuIcon.vue'
 import AuCheckbox from './AuCheckbox.vue'
@@ -9,10 +10,10 @@ import {
 } from './datatable'
 
 /**
- * Tabla de datos, como `v-data-table`: ordena, busca, selecciona, expande, agrupa y pagina
+ * Tabla de datos: ordena, busca, selecciona, expande, agrupa y pagina
  * en el navegador. Para paginar en el backend usa AuDataTableServer (misma API + `items-length`).
  *
- * Slots (los de Vuetify): `top`, `bottom`, `headers`, `header.<key>`, `item`, `item.<key>`,
+ * Slots: `top`, `bottom`, `headers`, `header.<key>`, `item`, `item.<key>`,
  * `item.data-table-select`, `item.data-table-expand`, `expanded-row`, `group-header`,
  * `body.prepend`, `body.append`, `no-data`, `loading`, `footer.prepend`, `tfoot`.
  */
@@ -49,6 +50,7 @@ const expanded = proxy('expanded', [])
 const groupBy = proxy('groupBy', [])
 
 const server = computed(() => props.itemsLength !== undefined)
+const { t, n } = useLocale()
 
 /* ---------- Columnas ---------- */
 type Column = DataTableHeader<T> & { internal?: 'select' | 'expand' }
@@ -103,7 +105,7 @@ const sorted = computed(() => {
 })
 
 const total = computed(() => (server.value ? props.itemsLength! : filtered.value.length))
-const perPage = computed(() => (itemsPerPage.value === -1 ? Math.max(total.value, 1) : itemsPerPage.value))
+const perPage = computed(() => (itemsPerPage.value === -1 || props.virtual ? Math.max(total.value, 1) : itemsPerPage.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / perPage.value)))
 const start = computed(() => (total.value ? (page.value - 1) * perPage.value : 0))
 const end = computed(() => Math.min(start.value + perPage.value, total.value))
@@ -233,6 +235,92 @@ function slotProps(item: T, index: number) {
   }
 }
 const colspan = computed(() => columns.value.length)
+
+/* ---------- Virtualización (AuDataTableVirtual) ---------- */
+const tableRef = ref<ComponentPublicInstance | null>(null)
+const scrollTop = ref(0)
+const viewport = ref(0)
+/** Altos medidos por fila (clave de fila → px). */
+const measured = shallowRef(new Map<string, number>())
+const estimate = computed(() => props.itemHeight ?? ({ compact: 26, comfortable: 40, default: 32 } as const)[props.density ?? 'default'])
+function rowKey(row: Row) {
+  return row.type === 'group' ? `g:${row.id}` : `i:${String(keyOf(row.item))}`
+}
+/** offsets[i] = distancia desde arriba hasta la fila i; el último es el alto total. */
+const offsets = computed(() => {
+  const out = new Array<number>(rows.value.length + 1)
+  out[0] = 0
+  const m = measured.value
+  rows.value.forEach((row, i) => (out[i + 1] = out[i]! + (m.get(rowKey(row)) ?? estimate.value)))
+  return out
+})
+function indexAt(y: number) {
+  const o = offsets.value
+  let lo = 0
+  let hi = o.length - 2
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (o[mid]! <= y) lo = mid
+    else hi = mid - 1
+  }
+  return Math.max(0, lo)
+}
+const range = computed(() => {
+  if (!props.virtual) return { start: 0, end: rows.value.length }
+  const extra = props.overscan ?? 5
+  const start = Math.max(0, indexAt(scrollTop.value) - extra)
+  const end = Math.min(rows.value.length, indexAt(scrollTop.value + (viewport.value || 400)) + 1 + extra)
+  return { start, end }
+})
+const renderRows = computed(() => (props.virtual ? rows.value.slice(range.value.start, range.value.end) : rows.value))
+const padTop = computed(() => (props.virtual ? offsets.value[range.value.start] ?? 0 : 0))
+const padBottom = computed(() => (props.virtual ? Math.max(0, offsets.value[rows.value.length]! - (offsets.value[range.value.end] ?? 0)) : 0))
+
+let scroller: HTMLElement | null = null
+let resizeObserver: ResizeObserver | undefined
+function onScroll() {
+  if (scroller) scrollTop.value = scroller.scrollTop
+}
+function measure() {
+  if (!props.virtual) return
+  const root = tableRef.value?.$el as HTMLElement | undefined
+  if (!root) return
+  const sums = new Map<string, number>()
+  root.querySelectorAll<HTMLElement>('tbody > tr[data-vkey]').forEach((tr) => {
+    const k = tr.dataset.vkey!
+    sums.set(k, (sums.get(k) ?? 0) + tr.getBoundingClientRect().height)
+  })
+  let changed = false
+  const next = new Map(measured.value)
+  sums.forEach((h, k) => {
+    if (Math.abs((next.get(k) ?? -1) - h) > 0.5) {
+      next.set(k, h)
+      changed = true
+    }
+  })
+  if (changed) measured.value = next
+}
+onMounted(() => {
+  if (!props.virtual) return
+  scroller = (tableRef.value?.$el as HTMLElement | undefined)?.querySelector('.au-table__scroll') ?? null
+  if (!scroller) return
+  scroller.addEventListener('scroll', onScroll, { passive: true })
+  viewport.value = scroller.clientHeight
+  resizeObserver = new ResizeObserver(() => (viewport.value = scroller?.clientHeight ?? 0))
+  resizeObserver.observe(scroller)
+  nextTick(measure)
+})
+onUpdated(() => nextTick(measure))
+onBeforeUnmount(() => {
+  scroller?.removeEventListener('scroll', onScroll)
+  resizeObserver?.disconnect()
+})
+/** Lleva el scroll a la fila `index` (posición en la lista ya ordenada y filtrada). */
+function scrollToIndex(index: number) {
+  if (!scroller) return
+  const i = rows.value.findIndex((r) => r.type === 'item' && r.index === index)
+  if (i >= 0) scroller.scrollTop = offsets.value[i]!
+}
 const showSkeleton = computed(() => props.loading && !pageItems.value.length)
 
 type ItemProps = ReturnType<typeof slotProps>
@@ -260,18 +348,20 @@ const footer = computed<FooterProps>(() => ({
   page: page.value, itemsPerPage: itemsPerPage.value, pageCount: pageCount.value, itemsLength: total.value,
   start: start.value, end: end.value, setPage, setItemsPerPage,
 }))
-defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setItemsPerPage })
+defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setItemsPerPage, scrollToIndex })
 </script>
 
 <template>
   <AuTable
+    ref="tableRef"
     class="au-dt"
+    :class="{ 'au-dt--virtual': virtual }"
     :density="density"
     :hover="hover"
     :striped="striped"
-    :fixed-header="fixedHeader"
+    :fixed-header="fixedHeader || virtual"
     :fixed-footer="fixedFooter"
-    :height="height"
+    :height="height ?? (virtual ? 400 : undefined)"
     :data-loading="loading || undefined"
   >
     <template v-if="$slots.top" #top><slot name="top" v-bind="footer" /></template>
@@ -306,7 +396,7 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
             >
               <AuCheckbox
                 v-if="c.internal === 'select' && selectStrategy !== 'single'"
-                :model-value="allSelected" :indeterminate="someSelected" aria-label="Seleccionar todo"
+                :model-value="allSelected" :indeterminate="someSelected" :aria-label="t('selectAll')"
                 @update:model-value="(v) => selectAll(!!v)" @click.stop
               />
               <span v-else-if="!c.internal" class="au-dt__th-inner">
@@ -335,16 +425,18 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
               <span v-if="!c.internal" class="au-skeleton" :style="{ width: `${40 + ((i * 17 + c.key.length * 13) % 50)}%` }" />
             </td>
           </tr>
-          <tr class="au-dt__sr"><td :colspan="colspan">{{ loadingText }}</td></tr>
+          <tr class="au-dt__sr"><td :colspan="colspan">{{ loadingText ?? t('loading') }}</td></tr>
         </slot>
       </template>
 
       <tr v-else-if="!pageItems.length">
-        <td :colspan="colspan" class="au-dt__empty"><slot name="no-data">{{ noDataText }}</slot></td>
+        <td :colspan="colspan" class="au-dt__empty"><slot name="no-data">{{ noDataText ?? t('noData') }}</slot></td>
       </tr>
 
-      <template v-for="row in showSkeleton ? [] : rows" v-else :key="row.type === 'group' ? row.id : String(keyOf(row.item))">
-        <tr v-if="row.type === 'group'" class="au-dt__group">
+      <template v-else>
+      <tr v-if="virtual && padTop" class="au-dt__vpad" aria-hidden="true" :style="{ height: `${padTop}px` }"><td :colspan="colspan" /></tr>
+      <template v-for="row in renderRows" :key="row.type === 'group' ? row.id : String(keyOf(row.item))">
+        <tr v-if="row.type === 'group'" class="au-dt__group" :data-vkey="virtual ? rowKey(row) : undefined">
           <slot name="group-header" :item="row" :columns="columns" :is-group-open="!closedGroups.has(row.id)" :toggle-group="() => toggleGroup(row.id)">
             <td :colspan="colspan">
               <button type="button" class="au-dt__group-btn" :aria-expanded="!closedGroups.has(row.id)" @click="toggleGroup(row.id)">
@@ -360,6 +452,7 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
           <slot name="item" v-bind="slotProps(row.item, row.index)">
             <tr
               v-bind="rowProps?.({ item: row.item, index: row.index })"
+              :data-vkey="virtual ? rowKey(row) : undefined"
               :data-selected="isSelected(row.item) || undefined"
               :data-expanded="isExpanded(row.item) || undefined"
               @click="onRowClick($event, row.item, row.index)"
@@ -378,12 +471,12 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
                 <slot :name="`item.${c.key}`" v-bind="slotProps(row.item, row.index)" :value="c.internal ? undefined : valueOf(row.item, c)" :column="c">
                   <AuCheckbox
                     v-if="c.internal === 'select'"
-                    :model-value="isSelected(row.item)" aria-label="Seleccionar fila"
+                    :model-value="isSelected(row.item)" :aria-label="t('selectRow')"
                     @update:model-value="toggleSelect(row.item)"
                   />
                   <button
                     v-else-if="c.internal === 'expand'"
-                    type="button" class="au-dt__expand" :aria-expanded="isExpanded(row.item)" aria-label="Expandir fila"
+                    type="button" class="au-dt__expand" :aria-expanded="isExpanded(row.item)" :aria-label="t('expandRow')"
                     @click="toggleExpand(row.item)"
                   >
                     <AuIcon name="chevron-down" :size="14" />
@@ -393,34 +486,36 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
               </td>
             </tr>
           </slot>
-          <tr v-if="isExpanded(row.item) && $slots['expanded-row']" class="au-dt__expanded">
+          <tr v-if="isExpanded(row.item) && $slots['expanded-row']" class="au-dt__expanded" :data-vkey="virtual ? rowKey(row) : undefined">
             <slot name="expanded-row" v-bind="slotProps(row.item, row.index)" />
           </tr>
         </template>
       </template>
 
+      <tr v-if="virtual && padBottom" class="au-dt__vpad" aria-hidden="true" :style="{ height: `${padBottom}px` }"><td :colspan="colspan" /></tr>
+      </template>
       <slot name="body.append" :columns="columns" />
     </tbody>
 
     <tfoot v-if="$slots.tfoot"><slot name="tfoot" :columns="columns" /></tfoot>
 
-    <template v-if="!hideDefaultFooter || $slots.bottom" #bottom>
+    <template v-if="(!hideDefaultFooter && !virtual) || $slots.bottom" #bottom>
       <slot name="bottom" v-bind="footer">
         <div class="au-dt__footer">
           <slot name="footer.prepend" v-bind="footer" />
           <span class="au-dt__spacer" />
           <label class="au-dt__ipp">
-            Filas por página
+            {{ t('rowsPerPage') }}
             <select :value="itemsPerPage" @change="setItemsPerPage(Number(($event.target as HTMLSelectElement).value))">
-              <option v-for="n in itemsPerPageOptions" :key="n" :value="n">{{ n === -1 ? 'Todas' : n }}</option>
+              <option v-for="opt in itemsPerPageOptions" :key="opt" :value="opt">{{ opt === -1 ? t('all') : opt }}</option>
             </select>
           </label>
-          <span class="au-dt__range">{{ total ? `${start + 1}–${end}` : '0' }} de {{ total.toLocaleString('es') }}</span>
+          <span class="au-dt__range">{{ total ? t('pageRange', n(start + 1), n(end), n(total)) : t('pageRange', 0, 0, 0).replace(/^0–0/, '0') }}</span>
           <span class="au-dt__nav">
-            <button type="button" aria-label="Primera página" :disabled="page <= 1" @click="setPage(1)"><AuIcon name="chevrons-left" :size="14" /></button>
-            <button type="button" aria-label="Página anterior" :disabled="page <= 1" @click="setPage(page - 1)"><AuIcon name="chevron-left" :size="14" /></button>
-            <button type="button" aria-label="Página siguiente" :disabled="page >= pageCount" @click="setPage(page + 1)"><AuIcon name="chevron-right" :size="14" /></button>
-            <button type="button" aria-label="Última página" :disabled="page >= pageCount" @click="setPage(pageCount)"><AuIcon name="chevrons-right" :size="14" /></button>
+            <button type="button" :aria-label="t('firstPage')" :disabled="page <= 1" @click="setPage(1)"><AuIcon name="chevrons-left" :size="14" /></button>
+            <button type="button" :aria-label="t('prevPage')" :disabled="page <= 1" @click="setPage(page - 1)"><AuIcon name="chevron-left" :size="14" /></button>
+            <button type="button" :aria-label="t('nextPage')" :disabled="page >= pageCount" @click="setPage(page + 1)"><AuIcon name="chevron-right" :size="14" /></button>
+            <button type="button" :aria-label="t('lastPage')" :disabled="page >= pageCount" @click="setPage(pageCount)"><AuIcon name="chevrons-right" :size="14" /></button>
           </span>
         </div>
       </slot>
@@ -462,6 +557,7 @@ defineExpose({ toggleSort, selectAll, toggleSelect, toggleExpand, setPage, setIt
 .au-dt__progress { position: absolute; left: 0; right: 0; top: -1px; height: 2px; overflow: hidden; background: var(--au-accent-subtle); }
 .au-dt__progress::after { content: ''; position: absolute; inset: 0; width: 35%; background: var(--au-accent); animation: au-indeterminate 1.1s var(--au-ease) infinite; }
 .au-dt[data-loading] tbody { opacity: 0.6; transition: opacity var(--au-duration-fast) var(--au-ease); }
+.au-dt__vpad > td { height: auto !important; padding: 0 !important; border: 0 !important; background: none !important; }
 .au-dt__footer { display: flex; align-items: center; gap: 16px; min-height: 36px; padding: 0 8px 0 12px; border-top: 1px solid var(--au-border-strong); background: var(--au-bg-panel); color: var(--au-text-secondary); font-size: var(--au-text-sm); flex-wrap: wrap; }
 .au-dt__spacer { flex: 1; }
 .au-dt__ipp { display: inline-flex; align-items: center; gap: 8px; }

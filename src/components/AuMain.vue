@@ -3,7 +3,7 @@ import { computed, type CSSProperties } from 'vue'
 import { useLayout } from './layout'
 
 /**
- * Contenido principal, como `v-main`: deja el hueco que ocupan la barra, los cajones
+ * Contenido principal: deja el hueco que ocupan la barra, los cajones
  * y el pie del layout, y lo ajusta (animado) cuando cambian.
  */
 const props = withDefaults(

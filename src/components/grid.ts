@@ -1,4 +1,4 @@
-/** Utilidades compartidas por AuRow y AuCol (rejilla de 12 columnas, como la de Vuetify). */
+/** Utilidades compartidas por AuRow y AuCol (rejilla de 12 columnas). */
 
 /** Puntos de corte con prefijo, en el orden en que se aplican (de menor a mayor). */
 export const gridBreakpoints = ['sm', 'md', 'lg', 'xl', 'xxl'] as const

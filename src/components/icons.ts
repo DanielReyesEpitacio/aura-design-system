@@ -80,6 +80,22 @@ export const icons = {
   zap: '<path d="M9 1.75L3 9h4.5L7 14.25 13 7H8.5z"/>',
   box: '<path d="M8 1.75l6 3v6.5l-6 3-6-3v-6.5z"/><path d="M2 4.75l6 3 6-3M8 7.75v6.5"/>',
   sidebar: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="M6 2.75v10.5M3.5 5.5h1M3.5 7.5h1"/>',
+  pause: '<rect x="4" y="3" width="2.75" height="10" rx="0.75" fill="currentColor" stroke="none"/><rect x="9.25" y="3" width="2.75" height="10" rx="0.75" fill="currentColor" stroke="none"/>',
+  volume: '<path d="M2.5 6.25h2.25L8 3.5v9L4.75 9.75H2.5z"/><path d="M10.5 5.75a3 3 0 010 4.5M12.25 4a5.5 5.5 0 010 8"/>',
+  'volume-off': '<path d="M2.5 6.25h2.25L8 3.5v9L4.75 9.75H2.5z"/><path d="M10.5 6.25l3 3.5M13.5 6.25l-3 3.5"/>',
+  maximize: '<path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10"/>',
+  minimize: '<path d="M6 2.75V6H2.75M13.25 6H10V2.75M10 13.25V10h3.25M2.75 10H6v3.25"/>',
+  send: '<path d="M2.5 8l11-5-4 11-2-4.5z"/><path d="M7.5 9.5l6-6.5"/>',
+  paperclip: '<path d="M12.5 7.5l-5 5a3 3 0 01-4.25-4.25l5.5-5.5a2 2 0 012.85 2.85l-5.5 5.5a1 1 0 01-1.42-1.42L9.5 4.9"/>',
+  smile: '<circle cx="8" cy="8" r="5.75"/><path d="M5.75 9.5a2.75 2.75 0 004.5 0"/><path d="M6 6.5h.01M10 6.5h.01" stroke-width="1.75"/>',
+  mic: '<rect x="6" y="2.5" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 008 0M8 12v1.5"/>',
+  image: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><circle cx="6" cy="6.5" r="1"/><path d="M13.5 10.5l-3-3-6 5.5"/>',
+  'check-double': '<path d="M1.5 8.5l3 3 6-7"/><path d="M7.5 11l.5.5 6-7"/>',
+  reply: '<path d="M6.5 4L3 7.5 6.5 11"/><path d="M3 7.5h6.5a3.5 3.5 0 013.5 3.5v1"/>',
+  phone: '<path d="M4 2.5h2l1 3-1.5 1a7 7 0 004 4l1-1.5 3 1v2a1.5 1.5 0 01-1.5 1.5A10.5 10.5 0 012.5 4 1.5 1.5 0 014 2.5z"/>',
+  video: '<rect x="2" y="4" width="8.5" height="8" rx="1.5"/><path d="M10.5 7l3.5-2v6l-3.5-2"/>',
+  pin: '<path d="M6 2.5h4l-.5 4 2 2v1h-7v-1l2-2z"/><path d="M8 9.5v4"/>',
+  command: '<path d="M5.5 5.5h5v5h-5z"/><path d="M5.5 5.5H4a1.5 1.5 0 111.5-1.5zM10.5 5.5V4A1.5 1.5 0 1112 5.5zM10.5 10.5H12A1.5 1.5 0 1110.5 12zM5.5 10.5V12A1.5 1.5 0 114 10.5z"/>',
 } as const
 
 export type IconName = keyof typeof icons

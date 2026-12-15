@@ -130,8 +130,8 @@ export const darkColors: ThemeColors = {
 
 /** Raíces internas (no se listan). `light` y `dark` heredan de ellas, así se pueden sobrescribir parcialmente. */
 export const rootThemes: Record<string, ThemeDefinition> = {
-  __light: { dark: false, colors: lightColors },
-  __dark: { dark: true, colors: darkColors },
+  __light: { dark: false, colors: { ...lightColors } },
+  __dark: { dark: true, colors: { ...darkColors } },
 }
 
 export const defaultThemes: Record<string, ThemeDefinition> = {

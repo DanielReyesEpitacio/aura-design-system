@@ -5,7 +5,7 @@ import { useTheme } from '../../../components'
 const { isDark, toggle: toggleTheme } = useTheme()
 
 defineProps<{ title?: string }>()
-/* Como en Vuetify: el menú se oculta solo en móvil; en escritorio se puede estrechar (rail) u ocultar. */
+/* El menú se oculta solo en móvil; en escritorio se puede estrechar (rail) u ocultar. */
 const drawer = ref<boolean | null>(null)
 const rail = ref(false)
 const q = ref('')

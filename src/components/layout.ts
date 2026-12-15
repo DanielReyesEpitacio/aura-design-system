@@ -17,7 +17,7 @@ import {
 } from 'vue'
 
 /**
- * Sistema de layout de la aplicación, como el de Vuetify (`v-app` / `v-layout`).
+ * Sistema de layout de la aplicación (`AuApp` / `AuLayout`).
  *
  * `AuApp` o `AuLayout` crean el layout; `AuAppBar`, `AuNavDrawer` y `AuFooter app` se registran
  * en él por orden de aparición (o por `order`) y cada uno ocupa un borde. El primero en

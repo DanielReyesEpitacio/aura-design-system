@@ -1,39 +1,80 @@
 <script setup lang="ts">
+import { computed, inject } from 'vue'
 import { ButtonRoot } from '@vuetify/v0'
 import AuIcon from './AuIcon.vue'
 import type { IconName } from './icons'
 import { useColor, type AuColor, type AuVariant } from './color'
+import { useGroupItem } from './group'
+import { AuButtonDefaultsKey, AuButtonToggleKey, AuBottomNavigationKey } from './groups'
+import { roundedValue, type AuRounded } from './util'
+import { useExplicitProps } from './defaults'
 
 /**
- * Botón de Aura Design System sobre ButtonRoot de v0. Como en Vuetify,
- * `color` dice de qué color es y `variant` cómo se pinta:
+ * Botón de Aura Design System. `color` dice de qué color es y `variant` cómo se pinta:
  *
  * - color: `primary` (acción principal), `error` (destructiva), `success`, `info`, `warning`,
  *   `neutral` (por defecto) o cualquier color CSS.
  * - variant: `flat` (relleno, por defecto), `elevated` (relleno con sombra), `tonal` (fondo suave),
  *   `outlined` (borde), `text` (sin fondo hasta el hover: barras de herramientas), `plain` (atenuado).
+ *
+ * Dentro de `AuButtonGroup` o `AuBottomNavigation` hereda su color, variante y tamaño,
+ * y con `value` participa en la selección del grupo.
  */
 const props = withDefaults(
   defineProps<{
+    /** Color: uno del tema (`primary`, `error`…) o cualquier color CSS. Por defecto `neutral`. */
     color?: AuColor
+    /** Cómo se pinta. Por defecto `flat`. */
     variant?: AuVariant
+    /** Alto: `sm` 24px, `md` 28px, `lg` 32px. */
     size?: 'sm' | 'md' | 'lg'
+    /** Texto del botón (también slot `default`). */
+    text?: string | number
+    /** Icono al principio. */
     icon?: IconName
+    /** Alias de `icon`. */
+    prependIcon?: IconName
     /** Icono al final (el de `icon` va al principio). */
     appendIcon?: IconName
+    /** Botón cuadrado sólo con icono. */
     iconOnly?: boolean
+    /** Muestra un indicador de carga y bloquea el botón. */
     loading?: boolean
     disabled?: boolean
+    /** Estado pulsado / activo (barras de herramientas, conmutadores). */
     selected?: boolean
-    /** Como en VBtn: `submit` envía y `reset` limpia el `<form>`/`<AuForm>` que lo contiene. */
+    /** Alias de `selected`. */
+    active?: boolean
+    /** Ocupa todo el ancho disponible. */
+    block?: boolean
+    /** Icono encima del texto (navegación inferior). */
+    stacked?: boolean
+    /** Radio: `sm`, `md`, `lg`, `xl`, `full` o px; `0` para esquinas rectas. */
+    rounded?: AuRounded
+    /** Valor dentro de un `AuButtonGroup` con `v-model` o de `AuBottomNavigation`. */
+    value?: unknown
+    /** `submit` envía y `reset` limpia el `<form>`/`<AuForm>` que lo contiene. */
     type?: 'button' | 'submit' | 'reset'
   }>(),
-  { color: 'neutral', variant: 'flat', size: 'md' },
+  { selected: undefined, active: undefined },
 )
-const colorAttrs = useColor(() => props.color)
+const defaults = inject(AuButtonDefaultsKey, null)
+const groupItem =
+  useGroupItem(AuButtonToggleKey, { value: () => props.value, disabled: () => props.disabled }) ??
+  useGroupItem(AuBottomNavigationKey, { value: () => props.value, disabled: () => props.disabled })
+
+// Lo escrito en la plantilla gana; si no, el grupo (AuButtonGroup…) y después los defaults globales.
+const explicit = useExplicitProps()
+const color = computed(() => (explicit('color') ? props.color : defaults?.color.value ?? props.color) ?? 'neutral')
+const variant = computed(() => (explicit('variant') ? props.variant : defaults?.variant.value ?? props.variant) ?? 'flat')
+const size = computed(() => (explicit('size') ? props.size : defaults?.size.value ?? props.size) ?? 'md')
+const isSelected = computed(() => props.selected ?? props.active ?? groupItem?.isSelected.value ?? false)
+const colorAttrs = useColor(() => color.value)
+const leadIcon = computed(() => props.icon ?? props.prependIcon)
 
 // ButtonRoot siempre pinta type="button"; submit/reset se reenvían al formulario.
 function onClick(e: MouseEvent) {
+  groupItem?.toggle()
   if (!props.type || props.type === 'button' || props.disabled || props.loading) return
   const form = (e.currentTarget as HTMLElement).closest('form')
   if (!form) return
@@ -45,17 +86,24 @@ function onClick(e: MouseEvent) {
 <template>
   <ButtonRoot
     class="au-button"
-    :class="[`au-button--${variant}`, `au-button--${size}`, colorAttrs.class, { 'au-button--icon-only': iconOnly }]"
-    :style="colorAttrs.style"
+    :class="[
+      `au-button--${variant}`,
+      `au-button--${size}`,
+      colorAttrs.class,
+      isSelected && groupItem?.selectedClass.value,
+      { 'au-button--icon-only': iconOnly, 'au-button--block': block, 'au-button--stacked': stacked },
+    ]"
+    :style="[colorAttrs.style, { borderRadius: roundedValue(rounded) }]"
     :loading="loading"
-    :disabled="disabled"
-    :data-active="selected || undefined"
+    :disabled="disabled || groupItem?.disabled.value"
+    :data-active="isSelected || undefined"
+    :aria-pressed="groupItem || selected !== undefined || active !== undefined ? isSelected : undefined"
     @click="onClick"
   >
     <template #default="{ isLoading }">
       <slot v-if="isLoading" name="loader"><span class="au-button__spinner" aria-hidden="true" /></slot>
-      <slot v-else name="prepend"><AuIcon v-if="icon" :name="icon" /></slot>
-      <span v-if="!iconOnly && $slots.default" class="au-button__label"><slot /></span>
+      <slot v-else name="prepend"><AuIcon v-if="leadIcon" :name="leadIcon" /></slot>
+      <span v-if="!iconOnly && ($slots.default || text != null)" class="au-button__label"><slot>{{ text }}</slot></span>
       <slot name="append"><AuIcon v-if="appendIcon && !iconOnly" :name="appendIcon" /></slot>
     </template>
   </ButtonRoot>
@@ -73,7 +121,7 @@ function onClick(e: MouseEvent) {
   min-width: 72px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: var(--au-radius-md);
+  border-radius: var(--au-radius-button);
   font-size: var(--au-text-md);
   font-weight: var(--au-weight-regular);
   white-space: nowrap;
@@ -115,6 +163,8 @@ function onClick(e: MouseEvent) {
 .au-button--plain:hover { opacity: 1; }
 .au-button--outlined[data-active], .au-button--tonal[data-active] { background: var(--au-c-subtle-hover); }
 
+.au-button--block { display: flex; width: 100%; }
+.au-button--stacked { flex-direction: column; gap: 2px; height: auto; min-height: 56px; padding: 6px 12px; font-size: var(--au-text-xs); }
 .au-button.au-button--icon-only { min-width: 0; width: var(--_h); padding: 0; }
 
 /* foco */

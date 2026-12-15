@@ -2,7 +2,7 @@
 import { cssSize } from './datatable'
 
 /**
- * Tabla simple, como `v-table`: solo estilo. Tú escribes `<thead>`, `<tbody>` y `<tfoot>`.
+ * Tabla simple: solo estilo. Tú escribes `<thead>`, `<tbody>` y `<tfoot>`.
  * Para datos con orden, búsqueda, selección y paginación usa AuDataTable;
  * para paginar desde el backend, AuDataTableServer.
  */

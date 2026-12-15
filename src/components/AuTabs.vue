@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="T">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { TabsRoot, TabsList, TabsItem, TabsPanel } from '@vuetify/v0'
 import AuIcon from './AuIcon.vue'
 import { collapseHooks } from './transitions'
 import type { IconName } from './icons'
+import { useColorValue, type AuColor } from './color'
 
 /**
  * Pestañas de Aura Design System.
@@ -15,10 +16,26 @@ const props = withDefaults(
     items: { label: string; value: T; icon?: IconName; closable?: boolean; modified?: boolean }[]
     variant?: 'editor' | 'tool'
     label?: string
+    /** Color del texto e icono de la pestaña elegida (del sistema, del tema o CSS). Sin él, el texto normal. */
+    color?: AuColor
+    /** Color del texto de las pestañas no elegidas. */
+    baseColor?: AuColor
+    /**
+     * Color del indicador que se desliza a la pestaña elegida. En `editor` es la línea inferior
+     * (por defecto, el acento); en `tool`, la pastilla de fondo (se usa una versión suave del color).
+     */
+    sliderColor?: AuColor
   }>(),
   { variant: 'editor' },
 )
 const model = defineModel<T>()
+
+const toCss = useColorValue()
+const colorVars = computed(() => ({
+  '--_tab-sel': toCss(props.color),
+  '--_tab-base': toCss(props.baseColor),
+  '--_ink': toCss(props.sliderColor),
+}))
 defineEmits<{ close: [value: T] }>()
 
 // Al cerrar una pestaña se encoge y las demás se deslizan a su sitio.
@@ -47,7 +64,12 @@ watch(() => [model.value, props.items.map((i) => i.label).join()], () => nextTic
 
 <template>
   <TabsRoot v-model="model">
-   <div ref="root" class="au-tabs" :class="`au-tabs--${variant}`">
+   <div
+     ref="root"
+     class="au-tabs"
+     :class="[`au-tabs--${variant}`, { 'au-tabs--sel-color': color, 'au-tabs--base-color': baseColor, 'au-tabs--ink-color': sliderColor }]"
+     :style="colorVars"
+   >
     <TabsList class="au-tabs__list" :label="label">
       <TransitionGroup v-bind="collapse" @after-leave="measure">
       <TabsItem
@@ -160,4 +182,12 @@ watch(() => [model.value, props.items.map((i) => i.label).join()], () => nextTic
 .au-tabs--editor .au-tabs__ink { bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--au-accent); }
 .au-tabs--tool .au-tabs__ink { top: 4px; height: 24px; border-radius: var(--au-radius-md); background: var(--au-bg-pressed); }
 .au-tabs--tool .au-tabs__tab { position: relative; z-index: 1; }
+
+/* color / base-color / slider-color */
+.au-tabs.au-tabs--sel-color .au-tabs__tab[data-selected],
+.au-tabs.au-tabs--sel-color .au-tabs__tab[data-selected] .au-tabs__icon { color: var(--_tab-sel); }
+.au-tabs.au-tabs--base-color .au-tabs__tab:not([data-selected]):not([data-disabled]),
+.au-tabs.au-tabs--base-color .au-tabs__tab:not([data-selected]):not([data-disabled]) .au-tabs__icon { color: var(--_tab-base); }
+.au-tabs--editor.au-tabs--ink-color .au-tabs__ink { background: var(--_ink); }
+.au-tabs--tool.au-tabs--ink-color .au-tabs__ink { background: color-mix(in srgb, var(--_ink) 18%, transparent); }
 </style>

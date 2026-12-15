@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { createForm, type SubmitEventPromise, type ValidateOn } from './validation'
 
 /**
- * Formulario con validación (VForm de Vuetify). Los campos de Aura que tenga
+ * Formulario con validación. Los campos de Aura que tenga
  * dentro se registran solos.
  *
  * - `v-model`: `true` si todo es válido, `false` si algo falla, `null` si aún no se sabe.

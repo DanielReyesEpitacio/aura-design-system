@@ -11,7 +11,7 @@ withDefaults(
 <template>
   <TooltipRoot :position-area="placement" :open-delay="400" :close-delay="0">
     <TooltipActivator as="span" class="au-tooltip__activator">
-      <!-- Como Vuetify: #activator es el objetivo y el default, el contenido.
+      <!-- #activator es el objetivo y el default, el contenido.
            Atajo de Aura: sin #activator, el default es el objetivo y `text` el contenido. -->
       <slot v-if="$slots.activator" name="activator" />
       <slot v-else />

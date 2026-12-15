@@ -5,7 +5,7 @@ import { AuNavDrawerKey } from './navdrawer'
 import { useLayoutItem } from './layout'
 
 /**
- * Cajón de navegación de la aplicación, con el comportamiento de `v-navigation-drawer` de Vuetify:
+ * Cajón de navegación de la aplicación:
  *
  * - `v-model` lo muestra u oculta. Sin valor, se abre en escritorio y se cierra en móvil.
  * - `v-model:rail` lo estrecha a solo iconos; `expand-on-hover` lo despliega al pasar el ratón.
@@ -59,7 +59,7 @@ if (!props.disableResizeWatcher) {
   watch(isTemporary, (temp) => (model.value = !temp))
 }
 
-/* Cerrar al navegar si está flotando (como Vuetify). */
+/* Cerrar al navegar si está flotando. */
 const instance = getCurrentInstance()
 if (!props.disableRouteWatcher) {
   watch(

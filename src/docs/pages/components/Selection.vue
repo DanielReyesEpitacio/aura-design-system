@@ -77,7 +77,7 @@ const codeCombo = `<AuCombobox v-model="labels" multiple label="Etiquetas" :opti
       <span class="doc-muted">Seleccionadas: {{ labels.join(', ') || '—' }}</span>
     </Example>
 
-    <Example title="Personalizar con slots" description="item, selection, chip, prepend-item / append-item, no-data, prepend-inner / append-inner y label, como en Vuetify." :code="codeSlots">
+    <Example title="Personalizar con slots" description="item, selection, chip, prepend-item / append-item, no-data, prepend-inner / append-inner y label." :code="codeSlots">
       <div class="doc-grid-2" style="width: 100%">
         <AuSelect v-model="assignee" label="Responsable" :options="people">
           <template #item="{ item }">

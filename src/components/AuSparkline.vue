@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useColorValue } from './color'
 import { computed } from 'vue'
 
 /** Mini tendencia sin ejes, para tarjetas KPI y celdas de tabla. */
@@ -15,12 +16,15 @@ const path = computed(() => {
   const d = props.data.map((v, i) => `${i ? 'L' : 'M'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join('')
   return { d, a: `${d}L${sx(props.data.length - 1)},${props.height}L${sx(0)},${props.height}Z`, end: [sx(props.data.length - 1), sy(props.data.at(-1) ?? 0)] }
 })
+
+/** Colores del tema (`secondary`, `brand`…) o CSS. */
+const toCss = useColorValue()
 </script>
 
 <template>
   <svg :key="data.join()" class="au-spark" :width="width" :height="height" aria-hidden="true">
-    <path v-if="area" class="au-spark__area" :d="path.a" :fill="color" fill-opacity="0.12" />
-    <path class="au-spark__stroke" pathLength="1" :d="path.d" fill="none" :stroke="color" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+    <path v-if="area" class="au-spark__area" :d="path.a" :fill="toCss(color)" fill-opacity="0.12" />
+    <path class="au-spark__stroke" pathLength="1" :d="path.d" fill="none" :stroke="toCss(color)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
     <circle class="au-spark__dot" :cx="path.end[0]" :cy="path.end[1]" r="2.5" :fill="color" />
   </svg>
 </template>

@@ -1,6 +1,5 @@
 /**
- * Validación de formularios con la misma API y comportamiento que Vuetify 3
- * (`useValidation` + `createForm`), para que cualquier campo de Aura acepte
+ * Validación de formularios (`useValidation` + `createForm`), para que cualquier campo de Aura acepte
  * `rules`, `validate-on`, `error-messages`… y se registre en `<AuForm>`.
  */
 import {
@@ -22,7 +21,7 @@ import {
 /* ------------------------------------------------------------------ tipos */
 
 export type ValidationResult = string | boolean
-/** Igual que en Vuetify: función (síncrona o async) que devuelve `true` o un mensaje; también vale un valor fijo. */
+/** Regla: función (síncrona o async) que devuelve `true` o un mensaje; también vale un valor fijo. */
 export type ValidationRule =
   | ValidationResult
   | PromiseLike<ValidationResult>
@@ -37,7 +36,7 @@ export type ValidateOn =
   | `${ValidateOnValue} ${ValidateOnModifier}`
   | `${ValidateOnModifier} ${ValidateOnValue}`
 
-/** Props de validación (VInput / useValidation de Vuetify). */
+/** Props de validación que aceptan todos los campos. */
 export interface ValidationProps {
   /** Deshabilita el campo. Sin valor, hereda de `<AuForm disabled>`. */
   disabled?: boolean
@@ -100,7 +99,7 @@ export interface FormValidationResult {
   errors: FieldValidationResult[]
 }
 
-/** Evento `submit` de AuForm: además es una promesa con el resultado de la validación (como en Vuetify). */
+/** Evento `submit` de AuForm: además es una promesa con el resultado de la validación. */
 export interface SubmitEventPromise extends SubmitEvent, Promise<FormValidationResult> {}
 
 export interface FormContext {
@@ -122,7 +121,7 @@ export interface FormProps {
   validateOn?: ValidateOn
 }
 
-/** Lógica de `<AuForm>` (createForm de Vuetify). */
+/** Lógica de `<AuForm>`. */
 export function createForm(props: FormProps, model: Ref<boolean | null>) {
   const items = shallowRef<FormField[]>([])
   const errors = ref<FieldValidationResult[]>([])
@@ -184,12 +183,12 @@ const wrap = (v: string | readonly string[] | null | undefined): string[] =>
   v == null ? [] : Array.isArray(v) ? [...v] : [v as string]
 
 export interface UseValidationOptions {
-  /** Valor al que vuelve el campo con `reset()` (Vuetify usa `null`). */
+  /** Valor al que vuelve el campo con `reset()`. */
   emptyValue?: () => unknown
 }
 
 /**
- * Validación de un campo (useValidation + mensajes de VInput).
+ * Validación de un campo (reglas, estado y mensajes).
  * Devuelve el estado, los manejadores de foco para el elemento raíz y lo que hay que exponer con `defineExpose`.
  */
 export function useValidation(props: ValidationProps, model: Ref<unknown>, options: UseValidationOptions = {}) {
@@ -296,7 +295,7 @@ export function useValidation(props: ValidationProps, model: Ref<unknown>, optio
   })
   onBeforeUnmount(() => form?.unregister(field.id))
 
-  /* --- mensajes (VInput / VMessages) --- */
+  /* --- mensajes --- */
   const shownErrors = computed(() =>
     wrap(props.errorMessages).length || (!isPristine.value && errorMessages.value.length) ? errorMessages.value : [],
   )
@@ -337,7 +336,7 @@ export function useValidation(props: ValidationProps, model: Ref<unknown>, optio
     validate,
     reset,
     resetValidation,
-    /** Lo que expone cada campo por `ref`, como en Vuetify. */
+    /** Lo que expone cada campo por `ref`. */
     expose: { validate, reset, resetValidation, isValid, errorMessages, isPristine, isValidating },
   }
 }

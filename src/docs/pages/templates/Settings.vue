@@ -123,12 +123,12 @@ const deleteOpen = ref(false)
               </div>
             </AuCard>
             <AuCard title="Verificación en dos pasos" subtitle="Pide un código de tu app de autenticación al iniciar sesión.">
-              <template #actions><AuSwitch v-model="twoFa" /></template>
+              <template #append><AuSwitch v-model="twoFa" /></template>
               <AuBanner v-if="!twoFa" type="warning">Tu cuenta tiene permisos de administración. Recomendamos activar la verificación en dos pasos.</AuBanner>
               <AuBanner v-else type="success">Activada con app de autenticación.</AuBanner>
             </AuCard>
             <AuCard title="Sesiones activas" padding="none">
-              <template #actions><AuButton size="sm" variant="text" @click="toast.success('Otras sesiones cerradas')">Cerrar las demás</AuButton></template>
+              <template #append><AuButton size="sm" variant="text" @click="toast.success('Otras sesiones cerradas')">Cerrar las demás</AuButton></template>
               <AuDataTable hide-default-footer :items-per-page="-1" :headers="[{ key: 'device', title: 'Dispositivo' }, { key: 'place', title: 'Ubicación' }, { key: 'when', title: 'Actividad', width: '18%' }, { key: 'x', title: '', width: '120px', align: 'end' }]" :items="sessions" class="dash__flush">
                 <template #item.device="{ item }"><span class="doc-item"><AuIcon :name="item.device.includes('iPhone') ? 'box' : 'cpu'" />{{ item.device }}<AuBadge v-if="item.current" color="primary">Esta sesión</AuBadge></span></template>
                 <template #item.x="{ item }"><AuButton v-if="!item.current" size="sm" variant="text" @click="toast.info('Sesión cerrada')">Cerrar</AuButton></template>
@@ -181,7 +181,7 @@ const deleteOpen = ref(false)
           <!-- FACTURACIÓN -->
           <template v-else-if="section === 'billing'">
             <AuCard title="Plan Equipo" subtitle="290 € / mes · se renueva el 1 ene 2027">
-              <template #actions><AuButton size="sm">Cambiar plan</AuButton></template>
+              <template #append><AuButton size="sm">Cambiar plan</AuButton></template>
               <div class="set__grid">
                 <AuProgress :model-value="93" label="Asientos usados · 28 de 30" show-value color="error" />
                 <AuFormField label="Asientos" inline label-width="160px" :hint="`${(seats * 9.67).toLocaleString('es', { maximumFractionDigits: 0 })} € / mes`"><AuNumberField v-model="seats" :min="1" :max="500" style="width: 140px" /></AuFormField>
@@ -201,7 +201,7 @@ const deleteOpen = ref(false)
           <!-- API -->
           <template v-else-if="section === 'api'">
             <AuCard title="Claves de API" subtitle="Dan acceso completo a tu espacio. No las compartas." padding="none">
-              <template #actions><AuButton size="sm" color="primary" icon="plus" @click="newKeyOpen = true">Crear clave</AuButton></template>
+              <template #append><AuButton size="sm" color="primary" icon="plus" @click="newKeyOpen = true">Crear clave</AuButton></template>
               <AuDataTable hide-default-footer :items-per-page="-1" :headers="[{ key: 'name', title: 'Nombre' }, { key: 'prefix', title: 'Clave', mono: true }, { key: 'created', title: 'Creada' }, { key: 'used', title: 'Último uso' }, { key: 'x', title: '', width: '100px', align: 'end' }]" :items="keys" class="dash__flush">
                 <template #item.prefix="{ value }">{{ value }}••••••••</template>
                 <template #item.x="{ item }"><AuButton size="sm" variant="text" @click="revokeId = item.id; revokeOpen = true">Revocar</AuButton></template>

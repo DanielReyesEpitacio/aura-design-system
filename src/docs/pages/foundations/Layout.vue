@@ -112,7 +112,7 @@ const codeSpacer = `
   <DocPage
     category="Fundamentos"
     title="Layout y rejilla"
-    description="La misma API de Vuetify para montar la aplicación (AuApp, AuAppBar, AuNavDrawer, AuMain, AuFooter) y la rejilla flex de 12 columnas (AuContainer, AuRow, AuCol, AuSpacer), con el espaciado y las superficies de Aura."
+    description="Componentes para montar la aplicación (AuApp, AuAppBar, AuNavDrawer, AuMain, AuFooter) y la rejilla flex de 12 columnas (AuContainer, AuRow, AuCol, AuSpacer), con el espaciado y las superficies de Aura."
     :components="['AuApp', 'AuLayout', 'AuMain', 'AuAppBar', 'AuAppBarNavIcon', 'AuAppBarTitle', 'AuNavDrawer', 'AuFooter', 'AuContainer', 'AuRow', 'AuCol', 'AuSpacer']"
     :dos="[
       'Pon AuApp una sola vez en la raíz y dentro AuAppBar, AuNavDrawer y AuMain.',

@@ -1,3 +1,4 @@
+import { lightColors } from './defaults'
 import type { ResolvedTheme, ThemeColorKey, ThemeColors, ThemeDefinition } from './types'
 
 /** `bgSelectedInactive` → `--au-bg-selected-inactive`, `chart1` → `--au-chart-1`. */
@@ -54,7 +55,7 @@ export function resolveTheme(name: string, themes: Record<string, ThemeDefinitio
   const dark = def.dark ?? base?.dark ?? false
   const own = def.colors ?? {}
 
-  let colors = { ...(base?.colors ?? {}), ...own } as ThemeColors
+  let colors = { ...(base?.colors ?? {}), ...own } as ThemeColors & Record<string, string>
   if (own.accent && base) {
     const derived = deriveFromAccent(own.accent, dark, colors.bgCanvas)
     for (const k of Object.keys(derived) as ThemeColorKey[]) {
@@ -71,10 +72,26 @@ export function resolveTheme(name: string, themes: Record<string, ThemeDefinitio
   }
 }
 
+/** Colores que no son del sistema: los que añade la app (`secondary`, `brand`…). */
+export function customColorKeys(colors: Record<string, string>) {
+  return Object.keys(colors).filter((k) => !(k in lightColors) && !/^on([A-Z]|-)/.test(k))
+}
+
+/** `--au-brand` → `--au-on-brand`: variable del texto legible sobre un color del tema. */
+export const onCssVar = (key: string) => `--au-on-${cssVar(key).slice('--au-'.length)}`
+
 /** Bloque de declaraciones CSS de un tema resuelto. */
 export function themeDeclarations(t: ResolvedTheme) {
   const lines = [`color-scheme: ${t.dark ? 'dark' : 'light'};`]
-  for (const [k, v] of Object.entries(t.colors)) lines.push(`${cssVar(k)}: ${v};`)
+  const declared = new Set<string>()
+  for (const [k, v] of Object.entries(t.colors)) {
+    lines.push(`${cssVar(k)}: ${v};`)
+    declared.add(cssVar(k))
+  }
+  // Texto legible sobre cada color propio, salvo que el tema lo fije (`onBrand`).
+  for (const k of customColorKeys(t.colors)) {
+    if (!declared.has(onCssVar(k))) lines.push(`${onCssVar(k)}: ${readableOn(t.colors[k]!)};`)
+  }
   for (const [k, v] of Object.entries(t.variables)) lines.push(`${cssVar(k)}: ${v};`)
   return lines.join(' ')
 }

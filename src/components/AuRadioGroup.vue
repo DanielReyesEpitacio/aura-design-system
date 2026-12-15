@@ -4,13 +4,18 @@ import { RadioGroup, RadioRoot, RadioIndicator } from '@vuetify/v0'
 import AuMessages from './AuMessages.vue'
 import { useValidation, validationDefaults, type ValidationProps } from './validation'
 
-/** Grupo de radios; `options` acepta { label, value, disabled? }. */
+/**
+ * Grupo de radios: una sola opción entre varias. Genera las opciones desde `options`
+ * (`{ label, value, disabled? }`) o recibe `AuRadio` en su slot `default`.
+ */
 const props = withDefaults(
   defineProps<ValidationProps & {
-    options: { label: string; value: T; disabled?: boolean }[]
+    /** Opciones a generar. */
+    options?: { label: string; value: T; disabled?: boolean }[]
+    /** Opciones en fila. */
     horizontal?: boolean
   }>(),
-  { ...validationDefaults, hideDetails: 'auto' },
+  { ...validationDefaults, hideDetails: 'auto', options: () => [] },
 )
 const model = defineModel<T | null>()
 const slots = useSlots()
@@ -46,6 +51,7 @@ defineExpose(v.expose)
       </RadioRoot>
       <slot name="item" :item="opt" :index="index" :is-selected="model === opt.value"><span>{{ opt.label }}</span></slot>
     </label>
+    <slot />
   </RadioGroup>
   <template v-if="v.showDetails(!!slots.details)">
     <AuMessages v-if="v.messages.value.type === 'error'" type="error" :messages="v.messages.value.list" />

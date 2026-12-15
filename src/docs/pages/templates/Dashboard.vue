@@ -53,7 +53,7 @@ function exportCsv() {
 
       <div class="dash__row dash__row--main">
         <AuCard title="Ingresos" :subtitle="`Últimos ${n} meses`">
-          <template #actions><AuMenu icon="more" placement="bottom span-left" :items="[{ label: 'Ver detalle', icon: 'eye' }, { label: 'Descargar CSV', icon: 'download', onSelect: exportCsv }]" /></template>
+          <template #append><AuMenu icon="more" placement="bottom span-left" :items="[{ label: 'Ver detalle', icon: 'eye' }, { label: 'Descargar CSV', icon: 'download', onSelect: exportCsv }]" /></template>
           <AuLineChart :labels="lineLabels" :series="lineSeries" :format="keur" area :height="260" />
         </AuCard>
         <AuCard title="Clientes por plan">
@@ -78,7 +78,7 @@ function exportCsv() {
 
       <div class="dash__row dash__row--main">
         <AuCard title="Servicios" padding="none">
-          <template #actions>
+          <template #append>
             <AuSelect v-model="region" flat :options="[{ value: 'all', label: 'Todas las regiones' }, { value: 'eu-west', label: 'eu-west' }, { value: 'us-east', label: 'us-east' }]" />
           </template>
           <AuDataTable hide-default-footer :items-per-page="-1" :headers="[{ key: 'name', title: 'Servicio' }, { key: 'region', title: 'Región', mono: true, width: '16%' }, { key: 'trend', title: 'Latencia (7 d)', width: '24%' }, { key: 'latency', title: 'p95', align: 'end', width: '13%' }, { key: 'uptime', title: 'Disponib.', align: 'end', width: '13%' }]" :items="svc" item-value="name" class="dash__flush">
@@ -99,7 +99,7 @@ function exportCsv() {
       </div>
 
       <AuCard title="Últimos pedidos" padding="none">
-        <template #actions><AuButton size="sm" variant="text" icon="arrow-right">Ver todos</AuButton></template>
+        <template #append><AuButton size="sm" variant="text" icon="arrow-right">Ver todos</AuButton></template>
         <AuDataTable hide-default-footer :items-per-page="-1" :headers="[{ key: 'id', title: 'Pedido', mono: true, width: '14%' }, { key: 'customer', title: 'Cliente' }, { key: 'date', title: 'Fecha', width: '16%' }, { key: 'status', title: 'Estado', width: '14%' }, { key: 'total', title: 'Total', align: 'end', format: eur, sortable: true, width: '14%' }]" :items="orders" density="compact" class="dash__flush">
           <template #item.customer="{ value }"><span class="dash__svc"><AuAvatar :name="value" :size="20" />{{ value }}</span></template>
           <template #item.status="{ value }"><AuBadge :color="orderColor(value)">{{ value }}</AuBadge></template>

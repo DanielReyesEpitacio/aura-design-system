@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Título de la barra, como `v-app-bar-title`. Equivale a la prop/slot `title` de AuAppBar. */
+/** Título de la barra. Equivale a la prop/slot `title` de AuAppBar. */
 withDefaults(defineProps<{ text?: string; tag?: string }>(), { tag: 'div' })
 </script>
 

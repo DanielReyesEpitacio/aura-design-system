@@ -158,6 +158,36 @@
 .au-fade-leave-active { transition: opacity var(--au-duration-fast) var(--au-ease-in); }
 .au-fade-enter-from, .au-fade-leave-to { opacity: 0; }
 
+/* Componentes de transición (AuScaleTransition, AuSlideXTransition…) */
+.au-scale-enter-active, .au-slide-x-enter-active, .au-slide-x-reverse-enter-active, .au-slide-y-enter-active, .au-slide-y-reverse-enter-active, .au-scroll-x-enter-active, .au-scroll-y-enter-active {
+  transition: opacity var(--au-duration-medium) var(--au-ease-out), transform var(--au-duration-slow) var(--au-ease-out);
+}
+.au-scale-leave-active, .au-slide-x-leave-active, .au-slide-x-reverse-leave-active, .au-slide-y-leave-active, .au-slide-y-reverse-leave-active, .au-scroll-x-leave-active, .au-scroll-y-leave-active {
+  transition: opacity var(--au-duration-fast) var(--au-ease-in), transform var(--au-duration-fast) var(--au-ease-in);
+}
+.au-scale-enter-from, .au-scale-leave-to { opacity: 0; transform: scale(0.92); }
+.au-slide-x-enter-from, .au-slide-x-leave-to { opacity: 0; transform: translateX(-12px); }
+.au-slide-x-reverse-enter-from, .au-slide-x-reverse-leave-to { opacity: 0; transform: translateX(12px); }
+.au-slide-y-enter-from, .au-slide-y-leave-to { opacity: 0; transform: translateY(-12px); }
+.au-slide-y-reverse-enter-from, .au-slide-y-reverse-leave-to { opacity: 0; transform: translateY(12px); }
+.au-scroll-x-enter-from { opacity: 0; transform: translateX(100%); }
+.au-scroll-x-leave-to { opacity: 0; transform: translateX(-100%); }
+.au-scroll-y-enter-from { opacity: 0; transform: translateY(100%); }
+.au-scroll-y-leave-to { opacity: 0; transform: translateY(-100%); }
+.au-scroll-x-leave-active, .au-scroll-y-leave-active { position: absolute; }
+
+/* v-ripple */
+.au-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.12;
+  transform: scale(0);
+  pointer-events: none;
+  animation: au-ripple var(--au-duration-slower) var(--au-ease-out) forwards;
+}
+@keyframes au-ripple { to { transform: scale(1); opacity: 0; } }
+
 /* <Transition name="au-page" mode="out-in">: cambio de página/ruta */
 .au-page-enter-active { transition: opacity var(--au-duration-slow) var(--au-ease-out), transform var(--au-duration-slow) var(--au-ease-out); }
 .au-page-leave-active { transition: opacity var(--au-duration-fast) var(--au-ease-in); }

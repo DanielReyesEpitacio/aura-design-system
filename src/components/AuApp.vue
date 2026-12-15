@@ -4,7 +4,7 @@ import { useTheme } from '../theme'
 import { createLayout } from './layout'
 
 /**
- * Raíz de la aplicación, como `v-app`. Crea el layout en el que se colocan `AuAppBar`,
+ * Raíz de la aplicación. Crea el layout en el que se colocan `AuAppBar`,
  * `AuNavDrawer`, `AuFooter app` y `AuMain`, pone el fondo y el color del tema y ocupa
  * al menos toda la ventana.
  *

@@ -8,7 +8,7 @@ import type { ResolvedTheme, ThemeDefinition, ThemeOptions } from './types'
 
 export * from './types'
 export { lightColors, darkColors } from './defaults'
-export { resolveTheme, generateCss, cssVar, readableOn } from './resolve'
+export { resolveTheme, generateCss, cssVar, onCssVar, readableOn } from './resolve'
 
 export interface ThemeInstance {
   /** Tema aplicado ahora mismo. Asignarlo equivale a `change()`. */

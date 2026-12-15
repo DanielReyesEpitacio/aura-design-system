@@ -1,4 +1,4 @@
-/* Tipos compartidos por AuDataTable y AuDataTableServer (misma forma que en Vuetify). */
+/* Tipos compartidos por AuDataTable y AuDataTableServer. */
 
 export interface DataTableHeader<T = any> {
   /** Identificador de la columna; también nombre del slot `item.<key>` / `header.<key>`. */
@@ -77,6 +77,12 @@ export interface DataTableProps<T> {
   rowProps?: (data: { item: T; index: number }) => Record<string, unknown>
   /** Solo AuDataTableServer: total de filas en el backend. */
   itemsLength?: number
+  /** Solo AuDataTableVirtual: dibuja solo las filas visibles (sin paginación). */
+  virtual?: boolean
+  /** AuDataTableVirtual: alto estimado de cada fila en px (por defecto el de la densidad). Las filas se miden al dibujarse. */
+  itemHeight?: number
+  /** AuDataTableVirtual: filas extra que se dibujan por encima y por debajo de lo visible. */
+  overscan?: number
 }
 
 export function getPath(obj: any, path: string): unknown {
@@ -85,8 +91,10 @@ export function getPath(obj: any, path: string): unknown {
   return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj)
 }
 
+/** `360` o `'360'` → `'360px'`; `'50vh'` se queda igual. */
 export function cssSize(v?: string | number) {
-  return v == null ? undefined : typeof v === 'number' ? `${v}px` : v
+  if (v == null || v === '') return undefined
+  return typeof v === 'number' || /^\d+(\.\d+)?$/.test(v) ? `${v}px` : v
 }
 
 export function defaultCompare(a: unknown, b: unknown): number {
@@ -105,6 +113,4 @@ export const dataTableDefaults = {
   itemsPerPageOptions: () => [10, 25, 50, 100, -1],
   density: 'default',
   hover: true,
-  loadingText: 'Cargando…',
-  noDataText: 'No hay datos',
 } as const

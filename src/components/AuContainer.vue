@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Contenedor centrado con margen lateral, como `v-container`. Su ancho máximo crece con
+ * Contenedor centrado con margen lateral. Su ancho máximo crece con
  * cada punto de corte (900 / 1200 / 1800 / 2400px desde md); con `fluid` ocupa todo el ancho.
  */
 withDefaults(

@@ -1,6 +1,6 @@
 import { computed, shallowRef, type ComputedRef, type ShallowRef } from 'vue'
 
-/** Puntos de corte (px), los mismos que Vuetify. */
+/** Puntos de corte (px). */
 export const breakpoints = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 } as const
 export type Breakpoint = keyof typeof breakpoints
 
@@ -39,7 +39,7 @@ export function toPx(bp: Breakpoint | number): number {
 }
 
 /**
- * Tamaño de pantalla reactivo, como `useDisplay()` de Vuetify.
+ * Tamaño de pantalla reactivo.
  *
  * ```ts
  * const { mobile, name } = useDisplay()        // móvil por debajo de 960px

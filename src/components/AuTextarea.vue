@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed, nextTick, onMounted, ref, useSlots, watch } from 'vue'
 import { InputRoot, InputControl, InputError, InputDescription } from '@vuetify/v0'
 import AuMessages from './AuMessages.vue'
 import { useValidation, validationDefaults, type ValidationProps } from './validation'
@@ -11,6 +11,10 @@ export interface TextareaProps extends ValidationProps {
   required?: boolean
   mono?: boolean
   resize?: boolean
+  /** Crece con el texto (sin barra de scroll) hasta `max-rows`. */
+  autoGrow?: boolean
+  /** Filas máximas con `auto-grow`; pasado ese alto aparece el scroll. */
+  maxRows?: number
 }
 const props = withDefaults(defineProps<TextareaProps>(), { ...validationDefaults, rows: 4, resize: true })
 const model = defineModel<string>({ default: '' })
@@ -18,7 +22,22 @@ const slots = useSlots()
 const length = computed(() => model.value?.length ?? 0)
 
 const v = useValidation(props, model, { emptyValue: () => '' })
-defineExpose(v.expose)
+const root = ref<HTMLElement | null>(null)
+const control = () => root.value?.querySelector('textarea') ?? null
+function grow() {
+  const el = control()
+  if (!props.autoGrow || !el) return
+  el.style.height = 'auto'
+  const cs = getComputedStyle(el)
+  const line = parseFloat(cs.lineHeight) || 20
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
+  const max = props.maxRows ? line * props.maxRows + pad : Infinity
+  el.style.height = `${Math.min(el.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth), max)}px`
+  el.style.overflowY = el.scrollHeight + pad > max ? 'auto' : 'hidden'
+}
+watch(model, () => nextTick(grow))
+onMounted(grow)
+defineExpose({ ...v.expose, focus: () => control()?.focus(), blur: () => control()?.blur() })
 </script>
 
 <template>
@@ -35,6 +54,7 @@ defineExpose(v.expose)
     @update:model-value="model = $event"
   >
     <div
+      ref="root"
       class="au-textarea"
       :class="{ 'au-textarea--error': v.hasError.value }"
       v-bind="attrs"
@@ -45,7 +65,7 @@ defineExpose(v.expose)
       <InputControl
         as="textarea"
         class="au-textarea__control"
-        :class="{ 'au-textarea__control--mono': mono, 'au-textarea__control--fixed': !resize }"
+        :class="{ 'au-textarea__control--mono': mono, 'au-textarea__control--fixed': !resize || autoGrow, 'au-textarea__control--grow': autoGrow }"
         :rows="rows"
         :maxlength="maxlength"
         :placeholder="placeholder"
@@ -77,6 +97,7 @@ defineExpose(v.expose)
   outline: 0;
 }
 .au-textarea__control--fixed { resize: none; }
+.au-textarea__control--grow { min-height: 0; }
 .au-textarea__control--mono { font-family: var(--au-font-mono); font-size: var(--au-text-sm); }
 .au-textarea__control:hover { border-color: var(--au-border-control-hover); }
 .au-textarea[data-focused] .au-textarea__control { border-color: var(--au-focus); box-shadow: 0 0 0 1px var(--au-focus); }

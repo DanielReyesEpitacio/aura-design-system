@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { gridBreakpoints, responsive, type GridAlignSelf, type GridCols, type GridOffset, type GridOrder } from './grid'
 
 /**
- * Columna de la rejilla, como `v-col`. Sin `cols` reparte el espacio a partes iguales con sus
+ * Columna de la rejilla. Sin `cols` reparte el espacio a partes iguales con sus
  * hermanas; con un número (1–12) ocupa esa fracción de las 12 columnas. Cada punto de corte
  * (`sm`, `md`, `lg`, `xl`, `xxl`) se aplica desde ese ancho en adelante:
  *

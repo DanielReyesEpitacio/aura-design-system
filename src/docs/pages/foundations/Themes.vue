@@ -3,13 +3,38 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import DocPage from '../../DocPage.vue'
 import Example from '../../Example.vue'
 import {
-  AuThemeProvider, AuButton, AuTextField, AuSwitch, AuCheckbox, AuBadge, AuBanner, AuProgress, AuSegmented,
+  AuThemeProvider, AuDefaultsProvider, AuLocaleProvider, AuDatePicker, AuButton, AuTextField, AuSwitch, AuCheckbox, AuBadge, AuBanner, AuProgress, AuSegmented,
   AuSlider, AuCard, AuTabs, AuDataTable, AuFormField, AuIcon, AuSparkline, AuAvatar, useTheme, useToast, cssVar,
   type ThemeDefinition,
 } from '../../../components'
 
 const theme = useTheme()
+const defaultsCode = `// main.ts: valores por defecto de las props para toda la app
+createAura({
+  defaults: {
+    global: { rounded: 'lg' },                         // cualquier componente con la prop
+    AuButton: { variant: 'tonal', color: 'primary' },
+    AuTabs: { color: 'primary', sliderColor: 'primary' },
+    AuSegmented: { color: 'primary' },
+    AuCard: { AuButton: { variant: 'text' } },        // AuButton dentro de un AuCard
+  },
+})
+
+<!-- Solo para una zona -->
+<AuDefaultsProvider :defaults="{ AuButton: { variant: 'outlined', size: 'sm' } }">
+  <AuButton>Outlined y pequeño sin escribirlo</AuButton>
+</AuDefaultsProvider>`
 const toast = useToast()
+const localeDate = ref<Date | null>(new Date(2026, 11, 15))
+const localeRows = [{ id: 1, name: 'Ana', city: 'Lima' }, { id: 2, name: 'Omar', city: 'Cairo' }]
+const localeHeaders = [{ key: 'name', title: 'Nombre' }, { key: 'city', title: 'Ciudad' }]
+const localeCode = `// main.ts: idioma de toda la app (español por defecto; incluye inglés)
+const aura = createAura({ locale: { locale: 'es', messages: { fr: { noData: 'Aucune donnée' } } } })
+aura.locale.current.value = 'en'   // o useLocale().current.value = 'en' en un componente
+
+<!-- Solo una zona: textos, fechas, números y dirección (ar, he… van de derecha a izquierda) -->
+<AuLocaleProvider locale="en"><AuDatePicker v-model="fecha" /></AuLocaleProvider>
+<AuLocaleProvider locale="ar"><AuDataTable :headers="headers" :items="[]" /></AuLocaleProvider>`
 
 /* ---------- editor ---------- */
 const ed = reactive({
@@ -130,7 +155,7 @@ const extendsCode = `themes: {
   <DocPage
     category="Fundamentos"
     title="Temas"
-    description="Aura trae un tema claro y uno oscuro, y permite definir los tuyos al estilo de Vuetify: se registran al instalar el plugin, se cambian en tiempo de ejecución sin recargar y se pueden anidar en cualquier parte de la página."
+    description="Aura trae un tema claro y uno oscuro, y permite definir los tuyos: se registran al instalar el plugin, se cambian en tiempo de ejecución sin recargar y se pueden anidar en cualquier parte de la página."
     :components="['createAura', 'useTheme', 'AuThemeProvider']"
     :dos="['Define solo lo que cambia: un tema hereda todo lo demás.', 'Empieza por el acento; los tonos derivados (hover, selección, foco, enlaces) se calculan solos.', 'Ofrece «Seguir al sistema» como opción por defecto.']"
     :donts="['No cambies la paleta de gráficos salvo chart-1: está validada para daltonismo.', 'No uses colores de estado (éxito, error…) como acento.', 'No leas colores con JavaScript para pintar: usa las variables CSS.']"
@@ -160,7 +185,7 @@ const extendsCode = `themes: {
     </Example>
 
     <h2 class="doc__h2">Instalación</h2>
-    <Example title="Registrar temas en el plugin" description="createAura() es el punto de entrada, como createVuetify(). Sin opciones ya trae light, dark y el modo sistema." :code="installCode" column>
+    <Example title="Registrar temas en el plugin" description="createAura() es el punto de entrada. Sin opciones ya trae light, dark y el modo sistema." :code="installCode" column>
       <pre class="th-code">{{ installCode }}</pre>
     </Example>
 
@@ -238,11 +263,35 @@ const extendsCode = `themes: {
       </AuThemeProvider>
     </Example>
 
+    <Example title="Valores por defecto (defaults)" description="Fija en createAura({ defaults }) el aspecto de cada componente para toda la app, o solo en una zona con AuDefaultsProvider. Prioridad: lo que escribes en la plantilla › el componente (el más cercano) › global › el valor de fábrica. Las props se autocompletan." :code="defaultsCode" column>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <AuButton>Sin defaults</AuButton>
+        <AuDefaultsProvider :defaults="{ AuButton: { variant: 'tonal', color: 'primary' }, AuSegmented: { color: 'primary' } }">
+          <AuButton>tonal + primary</AuButton>
+          <AuButton variant="outlined">La plantilla gana</AuButton>
+          <AuSegmented :model-value="'a'" :options="[{ label: 'Día', value: 'a' }, { label: 'Semana', value: 'b' }]" />
+        </AuDefaultsProvider>
+        <AuDefaultsProvider :defaults="{ AuCard: { AuButton: { variant: 'text', color: 'success' } } }">
+          <AuCard title="Dentro de AuCard"><AuButton>text + success</AuButton></AuCard>
+        </AuDefaultsProvider>
+      </div>
+    </Example>
+
     <h2 class="doc__h2">Referencia de colores</h2>
     <Example title="Claves de colors" :description="`Valores del tema aplicado (${theme.current.value.label}). Cualquier clave se puede fijar en colors; el resto de variables (radios, espaciado, tipografía) van en variables.`" column>
       <AuDataTable hide-default-footer :items-per-page="-1" :headers="[{ key: 'key', title: 'Clave', mono: true, width: '28%' }, { key: 'cssVar', title: 'Variable CSS', mono: true, width: '32%' }, { key: 'value', title: 'Valor' }]" :items="tokenRows" item-value="key" density="compact" fixed-header height="420px">
         <template #item.value="{ item }"><span class="th-val"><span class="th-val__sw" :style="{ background: item.key.startsWith('shadow') ? 'var(--au-bg-elevated)' : item.value, boxShadow: item.key.startsWith('shadow') ? item.value : undefined }" /><code>{{ item.value }}</code></span></template>
       </AuDataTable>
+    </Example>
+    <Example title="Idioma (locale)" description="createAura({ locale }) fija el idioma de los textos de los componentes, las fechas y los números; AuLocaleProvider lo cambia solo en una zona. En árabe o hebreo además pasa a derecha-izquierda." :code="localeCode" column>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start">
+        <AuLocaleProvider locale="en"><AuDatePicker v-model="localeDate" :border="true" /></AuLocaleProvider>
+        <AuLocaleProvider locale="fr"><AuDatePicker v-model="localeDate" :border="true" /></AuLocaleProvider>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap">
+        <AuLocaleProvider locale="en" style="flex: 1"><AuDataTable :headers="localeHeaders" :items="[]" style="min-width: 260px" /></AuLocaleProvider>
+        <AuLocaleProvider locale="ar" :messages="{ ar: { noData: 'لا توجد بيانات', rowsPerPage: 'صفوف لكل صفحة', all: 'الكل', pageRange: '{0}–{1} من {2}' } }"><AuDataTable :headers="localeHeaders" :items="localeRows" style="min-width: 260px" /></AuLocaleProvider>
+      </div>
     </Example>
   </DocPage>
 </template>

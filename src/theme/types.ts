@@ -65,6 +65,28 @@ export interface ThemeColors {
 
 export type ThemeColorKey = keyof ThemeColors
 
+/**
+ * Colores propios de tu app (`secondary`, `brand`…). Decláralos una vez para que
+ * `colors` del tema y la prop `color` de los componentes los autocompleten:
+ *
+ * ```ts
+ * declare module '@quetzalcoders/aura-design-system' {
+ *   interface AuraThemeColors {
+ *     secondary: string
+ *     brand: string
+ *   }
+ * }
+ * ```
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface AuraThemeColors {}
+
+/**
+ * Colores de un tema: los del sistema y cualquier nombre propio. Cada clave se publica como
+ * `--au-<clave-en-kebab>` y se puede usar en la prop `color` de cualquier componente.
+ */
+export type ThemeColorsInput = Partial<ThemeColors> & Partial<AuraThemeColors> & Record<string, string>
+
 /** Definición de un tema tal y como se registra. Todo es opcional: lo que falte se hereda. */
 export interface ThemeDefinition {
   /** Tema oscuro (fija `color-scheme`). Por defecto, el del tema base. */
@@ -73,8 +95,12 @@ export interface ThemeDefinition {
   extends?: string
   /** Nombre legible para selectores. */
   label?: string
-  /** Colores. Si das `accent`, sus tonos derivados (hover, pulsado, selección, foco…) se calculan solos. */
-  colors?: Partial<ThemeColors>
+  /**
+   * Colores. Si das `accent`, sus tonos derivados (hover, pulsado, selección, foco…) se calculan solos.
+   * Además puedes añadir los tuyos (`secondary`, `brand`…) y usarlos con `color="secondary"`;
+   * el texto legible encima se calcula solo (o fíjalo con `onSecondary`).
+   */
+  colors?: ThemeColorsInput
   /** Cualquier otra variable de diseño, con o sin prefijo: `{ 'radius-md': '6px' }` → `--au-radius-md`. */
   variables?: Record<string, string>
 }
@@ -83,7 +109,7 @@ export interface ResolvedTheme {
   name: string
   label: string
   dark: boolean
-  colors: ThemeColors
+  colors: ThemeColors & Record<string, string>
   variables: Record<string, string>
 }
 

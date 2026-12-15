@@ -4,7 +4,7 @@ import { useColor, type AuColor } from './color'
 import { useLayoutItem } from './layout'
 
 /**
- * Pie, como `v-footer`. Con `app` se fija abajo del layout de `AuApp` y empuja a `AuMain`
+ * Pie de página. Con `app` se fija abajo del layout de `AuApp` y empuja a `AuMain`
  * (su alto se mide solo); sin `app` es un bloque normal al final del contenido.
  */
 const props = withDefaults(

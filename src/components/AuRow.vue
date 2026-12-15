@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { responsive, type GridAlign, type GridAlignContent, type GridJustify } from './grid'
 
 /**
- * Fila de la rejilla, como `v-row`: un contenedor flex que reparte sus `AuCol` en 12 columnas.
+ * Fila de la rejilla: un contenedor flex que reparte sus `AuCol` en 12 columnas.
  * Las props de alineación aceptan sufijo de punto de corte (`justify-md`, `align-lg`…) y se
  * aplican desde ese ancho en adelante.
  *
