@@ -35,7 +35,8 @@
     "build": "vue-tsc -b && vite build && vue-tsc -p tsconfig.lib.json",
     "build:docs": "vite build --mode docs",
     "preview:docs": "vite preview --outDir dist-docs",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "prepare": "pnpm run build"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
