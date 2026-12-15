@@ -1,5 +1,20 @@
 // Aura Design System — componentes y utilidades (sin CSS: los estilos los carga src/lib.ts).
 
+// Layout y rejilla (como v-app, v-main, v-app-bar, v-footer, v-container, v-row, v-col)
+export { default as AuApp } from './AuApp.vue'
+export { default as AuLayout } from './AuLayout.vue'
+export { default as AuMain } from './AuMain.vue'
+export { default as AuAppBar } from './AuAppBar.vue'
+export { default as AuAppBarNavIcon } from './AuAppBarNavIcon.vue'
+export { default as AuAppBarTitle } from './AuAppBarTitle.vue'
+export { default as AuFooter } from './AuFooter.vue'
+export { default as AuContainer } from './AuContainer.vue'
+export { default as AuRow } from './AuRow.vue'
+export { default as AuCol } from './AuCol.vue'
+export { default as AuSpacer } from './AuSpacer.vue'
+export { AuLayoutKey, createLayout, useLayout, useLayoutItem, type LayoutContext, type LayoutItem, type LayoutItemOptions, type LayoutPosition } from './layout'
+export type { GridAlign, GridAlignContent, GridAlignSelf, GridBreakpoint, GridCols, GridJustify, GridOffset, GridOrder } from './grid'
+
 // Básicos
 export { default as AuIcon } from './AuIcon.vue'
 export { default as AuButton } from './AuButton.vue'

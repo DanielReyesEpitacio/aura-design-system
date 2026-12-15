@@ -5,6 +5,17 @@
  * Generado a partir de las exportaciones de `components/index.ts`: si añades un
  * componente allí, añádelo también aquí.
  */
+import AuApp from './AuApp.vue'
+import AuLayout from './AuLayout.vue'
+import AuMain from './AuMain.vue'
+import AuAppBar from './AuAppBar.vue'
+import AuAppBarNavIcon from './AuAppBarNavIcon.vue'
+import AuAppBarTitle from './AuAppBarTitle.vue'
+import AuFooter from './AuFooter.vue'
+import AuContainer from './AuContainer.vue'
+import AuRow from './AuRow.vue'
+import AuCol from './AuCol.vue'
+import AuSpacer from './AuSpacer.vue'
 import AuIcon from './AuIcon.vue'
 import AuButton from './AuButton.vue'
 import AuBadge from './AuBadge.vue'
@@ -66,6 +77,17 @@ import AuThemeProvider from './AuThemeProvider.vue'
 
 /** Mapa nombre → componente de todo lo que registra `createAura()`. */
 export interface AuraComponents {
+  AuApp: typeof AuApp
+  AuLayout: typeof AuLayout
+  AuMain: typeof AuMain
+  AuAppBar: typeof AuAppBar
+  AuAppBarNavIcon: typeof AuAppBarNavIcon
+  AuAppBarTitle: typeof AuAppBarTitle
+  AuFooter: typeof AuFooter
+  AuContainer: typeof AuContainer
+  AuRow: typeof AuRow
+  AuCol: typeof AuCol
+  AuSpacer: typeof AuSpacer
   AuIcon: typeof AuIcon
   AuButton: typeof AuButton
   AuBadge: typeof AuBadge
@@ -127,6 +149,17 @@ export interface AuraComponents {
 }
 
 export const components: AuraComponents = {
+  AuApp,
+  AuLayout,
+  AuMain,
+  AuAppBar,
+  AuAppBarNavIcon,
+  AuAppBarTitle,
+  AuFooter,
+  AuContainer,
+  AuRow,
+  AuCol,
+  AuSpacer,
   AuIcon,
   AuButton,
   AuBadge,

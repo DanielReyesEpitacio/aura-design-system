@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useDisplay, type Breakpoint } from '../display'
 import { AuNavDrawerKey } from './navdrawer'
+import { useLayoutItem } from './layout'
 
 /**
  * Cajón de navegación de la aplicación, con el comportamiento de `v-navigation-drawer` de Vuetify:
@@ -39,6 +40,8 @@ const props = withDefaults(
     disableResizeWatcher?: boolean
     /** No cerrar al cambiar de ruta en modo temporal. */
     disableRouteWatcher?: boolean
+    /** Orden en el layout de AuApp (menor se coloca antes y ocupa el borde completo). */
+    order?: number | string
     tag?: string
   }>(),
   { width: 256, railWidth: 56, location: 'left', mobileBreakpoint: 'md', scrim: true, tag: 'aside' },
@@ -76,6 +79,21 @@ provide(AuNavDrawerKey, { rail: looksRail, temporary: isTemporary })
 /** Ancho que ocupa en el flujo (empuja al contenido). */
 const flowWidth = computed(() => (isTemporary.value || !isActive.value ? 0 : isRail.value ? props.railWidth : props.width))
 const panelWidth = computed(() => (looksRail.value ? props.railWidth : props.width))
+
+/* Dentro de AuApp/AuLayout se fija a su borde y reserva su ancho en el layout (empuja a AuMain). */
+const layoutItem = useLayoutItem({
+  position: () => props.location,
+  size: flowWidth,
+  order: () => props.order,
+  absolute: () => props.absolute,
+})
+const rootStyle = computed(() => ({
+  ...(layoutItem?.styles.value ?? {}),
+  // Temporal: cubre todo el ancho del layout para que el velo tape el contenido.
+  ...(layoutItem && isTemporary.value ? { left: '0px', right: '0px', zIndex: 'var(--au-z-drawer)' } : {}),
+  width: layoutItem && isTemporary.value ? 'auto' : `${flowWidth.value}px`,
+  '--au-rail-width': `${props.railWidth}px`,
+}))
 
 /* Esc cierra el modo temporal. */
 function onKey(e: KeyboardEvent) {
@@ -135,10 +153,11 @@ defineExpose({ toggle, toggleRail, isTemporary, isActive })
       'au-navdrawer--floating': floating,
       'au-navdrawer--rail': looksRail,
       'au-navdrawer--expanded': expanded,
+      'au-navdrawer--layout': !!layoutItem,
     }]"
     :data-active="isActive || undefined"
     :data-ready="ready || undefined"
-    :style="{ width: `${flowWidth}px`, '--au-rail-width': `${railWidth}px` }"
+    :style="rootStyle"
   >
     <div v-if="isTemporary && scrim" class="au-navdrawer__scrim" aria-hidden="true" @click="model = false" />
     <div
@@ -220,4 +239,15 @@ defineExpose({ toggle, toggleRail, isTemporary, isActive })
 }
 .au-navdrawer[data-ready][data-active] .au-navdrawer__panel { transition-delay: 0s, 0s, 0s, 0s; }
 .au-navdrawer[data-ready] .au-navdrawer__scrim { transition: opacity var(--au-duration-slow) var(--au-ease); }
+/* Dentro de AuApp/AuLayout: el layout le da posición (fixed/absolute) y desplazamientos. */
+.au-navdrawer--layout { height: auto; }
+.au-navdrawer--layout.au-navdrawer--temporary { pointer-events: none; }
+.au-navdrawer--layout.au-navdrawer--temporary .au-navdrawer__panel { position: absolute; pointer-events: auto; }
+.au-navdrawer--layout.au-navdrawer--temporary .au-navdrawer__scrim { position: absolute; }
+.au-navdrawer--layout[data-ready] {
+  transition:
+    width var(--au-duration-slow) var(--au-ease-in-out),
+    top var(--au-duration-slow) var(--au-ease-in-out),
+    bottom var(--au-duration-slow) var(--au-ease-in-out);
+}
 </style>

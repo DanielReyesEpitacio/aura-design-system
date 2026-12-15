@@ -74,6 +74,7 @@ pnpm build:docs   # web de documentación en dist-docs/
 
 | Categoría | Componentes |
 |---|---|
+| Layout y rejilla | `AuApp`, `AuLayout`, `AuMain`, `AuAppBar`, `AuAppBarNavIcon`, `AuAppBarTitle`, `AuFooter`, `AuContainer`, `AuRow`, `AuCol`, `AuSpacer` |
 | Básicos | `AuButton`, `AuIcon`, `AuBadge`, `AuTag`, `AuKbd`, `AuDivider`, `AuAvatar`, `AuAvatarGroup`, `AuCard` |
 | Formularios | `AuForm`, `AuFormField`, `AuTextField`, `AuTextarea`, `AuNumberField`, `AuSelect`, `AuCombobox`, `AuCheckbox`, `AuSwitch`, `AuRadioGroup`, `AuSegmented`, `AuSlider`, `AuRating`, `AuOtp`, `AuFileDrop` |
 | Overlays | `AuTooltip`, `AuPopover`, `AuMenu`, `AuContextMenu`, `AuDialog`, `AuAlertDialog`, `AuDrawer` (panel modal de detalle), `useToast` + `AuToaster` |
@@ -82,6 +83,33 @@ pnpm build:docs   # web de documentación en dist-docs/
 | Tablas | `AuTable` (tabla HTML con estilo, como `v-table`), `AuDataTable` (orden, búsqueda, selección, expandir, agrupar y paginar en cliente, como `v-data-table`), `AuDataTableServer` (paginación en el backend con `items-length` + `@update:options`, como `v-data-table-server`) |
 | Datos | `AuTree`, `AuAccordion`, `AuProperties` |
 | Gráficos | `AuStat`, `AuLineChart`, `AuBarChart` (agrupadas/apiladas), `AuDonut`, `AuSparkline` — leyenda, tooltip y vista de tabla en todos |
+
+## Layout y rejilla
+
+Misma API que `v-app`, `v-main`, `v-app-bar`, `v-navigation-drawer`, `v-footer`, `v-container`, `v-row` y `v-col`:
+
+```vue
+<AuApp>
+  <AuAppBar title="Acme Cloud">
+    <template #prepend><AuAppBarNavIcon @click="drawer = !drawer" /></template>
+  </AuAppBar>
+  <AuNavDrawer v-model="drawer" v-model:rail="rail" expand-on-hover>…</AuNavDrawer>
+  <AuMain>
+    <AuContainer>
+      <AuRow>
+        <AuCol cols="12" md="6" lg="4">…</AuCol>
+      </AuRow>
+    </AuContainer>
+  </AuMain>
+  <AuFooter app>…</AuFooter>
+</AuApp>
+```
+
+- **Layout**: `AuAppBar`, `AuNavDrawer` y `AuFooter app` ocupan un borde cada uno, por orden de aparición (o de la prop `order`): el primero se queda el borde completo y los siguientes se colocan en el hueco. `AuMain` recibe el espacio restante como padding, animado al plegar o mostrar el cajón. `AuMain scrollable` hace el scroll dentro en vez de en la ventana; `AuLayout` monta lo mismo dentro de un contenedor.
+- **Rejilla**: 12 columnas en flex. `cols` y `sm`/`md`/`lg`/`xl`/`xxl` (número, `'auto'` o `true`), `offset-*`, `order-*` (`first`/`last`), `align-self`; la fila tiene `align-*`, `justify-*`, `align-content-*`, `dense` y `no-gutters`. Los puntos de corte son los de `useDisplay`.
+- **Tokens**: `--au-grid-gutter` (8px), `--au-grid-gutter-dense` (4px) y `--au-container-padding` (16px).
+
+`AuDrawer` sigue siendo el panel modal de detalle; el cajón de navegación de la app es `AuNavDrawer`.
 
 ## Color y variante
 
@@ -130,6 +158,9 @@ Se personaliza con slots, con los mismos nombres que Vuetify. Si no usas un slot
 | `AuOtp` | `separator` |
 | `AuFileDrop` | `default` (`isOver`, `open`), `prepend`, `title`, `details`, `item` |
 | `AuFormField` | `label`, `default`, `details` |
+| **Layout** | |
+| `AuAppBar` | `prepend`, `title`, `default`, `append`, `extension` |
+| `AuMain` / `AuApp` / `AuLayout` / `AuContainer` / `AuRow` / `AuCol` / `AuFooter` | `default` |
 | **Navegación** | |
 | `AuNav` | `subheader`, `prepend`, `title`, `append` |
 | `AuNavDrawer` | `prepend`, `default`, `append` (con `rail`, `temporary`, `toggle`, `toggleRail`) |

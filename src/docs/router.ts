@@ -13,6 +13,7 @@ export const sections: { title: string; routes: DocRoute[] }[] = [
       { path: '/colores', title: 'Color', icon: 'palette', component: () => import('./pages/foundations/Colors.vue') },
       { path: '/tipografia', title: 'Tipografía', icon: 'type', component: () => import('./pages/foundations/Typography.vue') },
       { path: '/espaciado', title: 'Espaciado y forma', icon: 'ruler', component: () => import('./pages/foundations/Spacing.vue') },
+      { path: '/layout', title: 'Layout y rejilla', icon: 'grid', component: () => import('./pages/foundations/Layout.vue') },
       { path: '/iconos', title: 'Iconos', icon: 'star', component: () => import('./pages/foundations/Icons.vue') },
     ],
   },
